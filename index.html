@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scribe pace trainer</title>
+<meta name="claude:search" content="A practice tool for dictating to an exam scribe. The learner presses Start speaking on a large ruled notebook page and a pretend writer copies the speaker's words at a chosen writing speed, asking for the spelling of hard words, while a thin pace bar and a friendly voice say when the speaker gets ahead. A Settings panel holds class presets, a custom speed, calibration and subject notebooks with dated, numbered pages. Also called a scribe simulator or dictation pace trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7e6,#1b1610);--ink:light-dark(#1d2433,#f3ecdf);--paper:light-dark(#fffdf7,#26201a);--rule:light-dark(#b9d3f0,#3a4b63);--margin:light-dark(#f08a8a,#8a3f3f);--blue:#1f5fbf;--mute:light-dark(#5b6476,#b7ad9c);--panel:light-dark(#fff,#221c16);--line:light-dark(#e6dcc8,#3a3128);--go:#1f9d55;--warn:#e0a100;--stop:#d93a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,2vw)}
+header{padding-block:10px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+main{display:block;width:100%}
+.paper{width:100%}
+h1{font:700 18px/1.2 Nunito,sans-serif;margin:0;color:var(--mute)}
+main{padding-block:4px 16px}
+.paper{background:var(--paper);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);position:relative;min-height:440px;overflow:hidden}
+.paper .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 16px 10px 64px;border-bottom:2px solid var(--rule)}
+.pagehead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.where{font-weight:700;font-size:15px}
+.pageinfo{font-size:14px;color:var(--mute)}
+.nbsave{min-height:36px;padding:0 10px;flex:none}
+.nbbtn{min-height:36px;padding:0 10px;display:inline-flex;gap:8px;align-items:center}
+.chev{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px)}
+.paper{position:relative}
+.nbpanel{position:absolute;left:56px;right:16px;top:58px;z-index:5;max-height:calc(100% - 70px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 16px 16px;max-width:640px}
+.nbhead{display:flex;justify-content:space-between;align-items:center}
+.nbhead h2{margin:0;font-size:18px}
+.nbpanel h3{font-size:15px;margin:14px 0 4px}
+.nbpanel .pick{align-items:center;margin-top:8px}
+.nbpanel .pick label{margin:0;min-width:64px}
+.nblist{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.nblist li{min-width:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.nblist .t{font-weight:700}
+.nblist .d{font-size:13px;color:var(--mute)}
+.nblist .empty{color:var(--mute);font-size:14px}
+.nbmore{margin-top:14px}
+.books li.on .t::after{content:' (open)';font-weight:400;color:var(--mute)}
+.books .bk{flex:1;text-align:left;min-height:40px;border:0;background:transparent;padding:0;overflow-wrap:anywhere}
+.books .more{width:40px;min-width:40px;padding:0;font-size:18px;line-height:1}
+.books .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;margin:4px 0 6px 12px;padding:8px;border:1px solid var(--line);border-left:3px solid var(--mute);border-radius:8px;background:var(--bg)}
+.books .acts input{flex:1 1 160px;width:auto;padding:8px}
+.books li{flex-wrap:wrap}
+.books li.pages{padding:0 0 6px 18px;border-bottom:1px solid var(--line)}
+.books li.pages ul{list-style:none;margin:0;padding:0;width:100%}
+.books li.pages li{border-bottom:0;padding:2px 0}
+.books li.pages li.cur .bk{font-weight:700}
+.books .acts select{width:auto;flex:1 1 140px}
+.nbpanel button,.pick button{flex:none}
+
+.micbox{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+.dot.listen{background:var(--stop);animation:pulse 1.2s ease-in-out infinite}
+.dot.write{background:var(--blue)}
+.dot.pause{background:var(--warn)}
+@media(prefers-reduced-motion:reduce){.dot.listen{animation:none}}
+button.icon{width:44px;padding:0;display:inline-grid;place-items:center;color:var(--ink)}
+/* floats over the page, so showing or hiding it never moves the notebook */
+.alert{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;margin:0;padding:8px 12px;max-width:calc(100vw - 32px);font-size:14px;color:var(--stop);background:var(--panel);border:1px solid currentColor;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alert button{min-height:34px}
+.alert[hidden]{display:none}
+.paper .top .row{margin-top:0}
+.who{font-weight:800}
+.sheet{position:relative;padding:4px 18px 30px 64px;height:calc(100vh - 190px);min-height:320px;overflow-y:auto;background-image:linear-gradient(var(--paper) 0,var(--paper) 45px,var(--rule) 45px,var(--rule) 46px);background-size:100% 46px;background-attachment:local}
+.sheet::before{content:"";position:absolute;left:48px;top:0;bottom:0;width:2px;background:var(--margin)}
+#written{cursor:text;font:31px/46px "Patrick Hand","Comic Sans MS",cursive;color:var(--blue);white-space:pre-wrap;overflow-wrap:anywhere}
+#written .pen{display:inline-block;width:2px;height:24px;background:var(--blue);vertical-align:-4px;margin-left:2px;animation:b 1s steps(1) infinite}
+#written.paused .pen{animation:none;opacity:.35}
+@keyframes b{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#written .pen{animation:none}}
+.meter{width:clamp(150px,22vw,260px);min-width:0}
+.micbox{flex-wrap:wrap;justify-content:flex-end}
+.meter .msg{margin:4px 0 0;font-size:14px;line-height:1.25}
+.meter{height:50px;overflow:hidden}
+.meter .msg,.meter .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:561px){.paper .top{flex-wrap:nowrap}.micbox{flex-wrap:nowrap}.pagehead{min-width:0;flex-wrap:nowrap}#nbOpen{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.meter .bar{height:10px}
+.meter .sub{font-size:12px}
+@media(max-width:560px){.micbox{width:100%;justify-content:space-between}.meter{flex:1;width:auto}}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--go);transition:width .3s,background .3s}
+.msg{font-weight:700;font-size:16px;margin:6px 0 0;color:var(--mute)}
+.sub{color:var(--mute);font-size:14px;margin:0}
+aside{display:grid;gap:16px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+select,input[type=range],textarea{width:100%;font:inherit;font-size:16px}
+select,textarea,input[type=number]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:600 15px Nunito,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button.main{font-weight:800;border-color:var(--mute)}
+button.sq{width:44px;padding:0;font-size:20px;line-height:1}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.pace{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pace input[type=number]{width:84px;font:800 20px Nunito,sans-serif;text-align:center;padding:6px}
+.pace span{font-size:14px;color:var(--mute)}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;margin-top:10px}
+.check input{width:20px;height:20px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{background:var(--bg);border-radius:10px;padding:10px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.heard{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+.note{font-size:13px;color:var(--mute)}
+.hint{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.card h3{font-size:15px;margin:4px 0 6px}
+input[type=number]{font:inherit;font-size:16px;width:110px}
+.clock{font:800 28px Nunito,sans-serif;margin:8px 0 0}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick select{flex:1 1 150px;width:auto}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+.micnote{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.micnote.bad{color:var(--stop);font-weight:700}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);overflow-y:auto;background:var(--bg);box-shadow:-10px 0 30px rgba(0,0,0,.25);z-index:10;padding:0 16px 24px}
+.drawer[hidden],.scrim[hidden]{display:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding-block:12px;z-index:1}
+.dhead h2{margin:0;font-size:22px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:10px}
+summary{font-weight:800;font-size:17px;padding:14px 16px;cursor:pointer;min-height:44px}
+.dbody{padding:0 16px 16px}
+#calib.dbody{border:0}
+.fine{margin-top:16px}
+.ver{font-weight:600;font-size:13px}
+.helpwrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px}
+.helpbox{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:16px 20px}
+.helphead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.helpbox h2{margin:0;font:700 20px Nunito,sans-serif}.helpbox h3{margin:14px 0 4px;font:700 16px Nunito,sans-serif}
+.helpbox ul{margin:0;padding-left:20px}.helpbox li{margin:3px 0;line-height:1.45}
+.helphead button{min-height:36px}
+header{position:relative}
+.exambox{position:absolute;right:max(16px,2vw);top:54px;z-index:40;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.examtime{font:700 40px/1.1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.exambox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.exambox button{min-height:36px}.exambox button.on{outline:2px solid var(--blue)}
+.examcust{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}.examcust input{width:64px;min-height:36px}
+#examBtn{font-variant-numeric:tabular-nums}
+#examBtn.warn,.exambox.warn .examtime{color:var(--warn)}#examBtn.stop,.exambox.stop .examtime{color:var(--stop)}
+#examBtn.warn,#examBtn.stop{border-color:currentColor;font-weight:700}
+.drawer select,.drawer input,.drawer textarea{max-width:100%;box-sizing:border-box}
+.drawer .pick{flex-wrap:wrap}.drawer .pick select{flex:1 1 100%;min-width:0}
+.drawer details.sub2{margin-top:10px}.drawer details.sub2>summary{font-size:14px;cursor:pointer}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+header{flex-wrap:wrap}
+h1{white-space:nowrap}
+@media(max-width:520px){.hbtns button:not(.icon){padding:0 10px}}
+.hbtns button{min-height:36px;font-size:14px}
+.hbtns button.icon{width:36px;min-width:36px}
+.micbox button{min-height:36px}
+.nbpanel button{min-height:40px}
+.books .bk{min-height:40px}
+.spell{position:absolute;z-index:6;left:64px;top:56px;width:min(300px,calc(100% - 24px));padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.spell .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.spell button{min-height:34px;font-size:14px;padding:0 10px}
+.spell .letters{display:none}.spell .sub{font-size:12px;margin:4px 0 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.spelled{list-style:none;margin:4px 0;padding:0}.spelled li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.spelled li.empty{color:var(--mute);font-size:14px;border:0}.spelled button{min-height:32px;font-size:13px}
+.spell[hidden]{display:none}
+.spellq{font-weight:700;font-size:13px;color:var(--mute);margin:0}
+.letters{font:31px/1.3 "Patrick Hand","Comic Sans MS",cursive;color:var(--blue);letter-spacing:.35em;margin:6px 0;min-height:1.3em;overflow-wrap:anywhere}
+.spell input{width:100%;max-width:none;font:24px/1.2 "Patrick Hand","Comic Sans MS",cursive;color:var(--blue);letter-spacing:.08em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scribe pace trainer <span class="ver">v9.5</span></h1>
+  <div class="hbtns"><button id="examBtn" type="button" aria-controls="examBox" aria-expanded="false" title="Exam timer">Exam timer</button><button id="dl3" type="button" hidden title="Download offline copy">Download</button><button id="themeBtn" type="button" title="Switch between automatic, light and dark">Theme: Auto</button>
+  <button id="helpBtn" class="icon" type="button" aria-controls="help" aria-label="Help" title="Help: features and spoken commands"><b aria-hidden="true" style="font-size:19px">?</b></button>
+  <button id="openSet" class="icon" type="button" aria-controls="settings" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+</header>
+<div class="exambox" id="examBox" hidden role="group" aria-label="Exam timer">
+  <div class="examtime" id="examLeft" aria-live="off">1:00:00</div>
+  <p class="sub" id="examNote" aria-live="polite">Set the exam length, then press Start.</p>
+  <div class="row"><button type="button" id="exam5" data-min="5">5 min</button><button type="button" id="exam30" data-min="30">30 min</button><button type="button" id="exam60" data-min="60">1 h</button><button type="button" id="exam120" data-min="120">2 h</button><button type="button" id="exam180" data-min="180">3 h</button></div>
+  <div class="row"><label class="examcust">Hours <input id="examH" type="number" min="0" max="5" step="1" inputmode="numeric" data-nohot></label><label class="examcust">Minutes <input id="examM" type="number" min="0" max="59" step="1" inputmode="numeric" data-nohot></label><button id="examSet" type="button">Set</button></div>
+  <div class="row"><button id="examGo" class="main" type="button">Start</button><button id="examReset" type="button">Reset</button><button id="examHide" type="button">Hide</button></div>
+</div>
+<p class="alert" id="micalert" hidden role="status"><span id="micalertTxt">The microphone isn't working right now.</span> <button id="micRestart" class="main" type="button">Restart listening</button><button id="micwhy" type="button">See why</button></p>
+
+<main>
+  <section class="paper" aria-label="The writer's notebook">
+    <div class="top">
+      <div class="pagehead"><button id="nbOpen" class="nbbtn" type="button" aria-expanded="false" aria-controls="nbPanel" title="Open, close or move notebook pages"><span class="where" id="nbWhere">Practice page</span><span class="chev" aria-hidden="true"></span></button><button id="nbSave" class="nbsave" type="button" title="Keep this page in a notebook">Save page</button><span class="pageinfo" id="pageInfo"></span></div>
+      <div class="micbox"><div class="meter" aria-live="polite"><div class="bar"><i id="fill"></i></div><p class="msg" id="msg">Ready when you are</p><p class="sub" id="rate2" hidden></p></div><button id="nbUndo" type="button" hidden>Undo clear</button><span class="dot" id="state" role="img" aria-label="Microphone: Idle" title="Idle"></span><button id="mic" type="button" disabled>Start speaking</button></div>
+    </div>
+    <div class="nbpanel" id="nbPanel" role="dialog" aria-label="Notebooks" hidden>
+      <div class="nbhead"><h2>Notebooks</h2><button id="nbHide" type="button">Done</button></div>
+      <p class="sub" id="nbStatus">Tap a notebook to write in it. Its latest page opens, or Page 1 if it is new.</p>
+      <ul class="nblist books" id="nbBooks"></ul>
+      <div class="row"><button id="nbNew" type="button">New notebook</button><button id="nbPdf" type="button" hidden>Export this notebook as PDF</button></div>
+      <div id="nbForm" hidden>
+        <label id="nbFormLbl" for="nbName">Subject</label>
+        <input id="nbName" type="text" maxlength="60" autocomplete="off" list="nbSubjects" data-nohot>
+        <datalist id="nbSubjects"></datalist>
+        <div id="nbName2Wrap"><label id="nbFormLbl2" for="nbName2">Section or chapter</label>
+        <input id="nbName2" type="text" maxlength="60" autocomplete="off" placeholder="General" data-nohot></div>
+        <div class="row"><button id="nbOk" type="button">Save</button><button id="nbCancel" type="button">Cancel</button></div>
+      </div>
+    </div>
+    <div class="spell" id="spell" hidden aria-live="polite">
+      <p class="spellq" id="spellQ">Spell the word</p>
+      <p class="letters" id="spellLetters">&nbsp;</p>
+      <p class="sub" id="spellHint">Say the letters one at a time, like "P, H, O". Say "done" when you have finished.</p>
+      <div class="row"><button id="spellDone" class="main" type="button">Done</button><button id="spellAgain" type="button">Start again</button><button id="spellSkip" type="button">Skip, write it as said</button></div>
+      <label for="spellType" class="vh">Spell the word</label>
+      <input id="spellType" type="text" placeholder="Spell the word" autocomplete="off" autocapitalize="off" spellcheck="false" data-nohot>
+    </div>
+    <div class="sheet" id="sheet"><div id="written"><span class="pen"></span></div></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="helpwrap" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="helpbox">
+  <div class="helphead"><h2 id="helpT">Help</h2><button id="helpClose" type="button">Close</button></div>
+  <h3>Using the page</h3>
+  <ul>
+    <li>Press Start speaking and answer out loud. The pretend writer copies the words at the speed set in Settings.</li>
+    <li>The bar beside Start speaking shows how far behind the writer is. Green is fine; orange says "Slow down, the writer is behind by N words"; red says stop and wait. There is no sound while the microphone is on.</li>
+    <li>Pause writer stops writing; Resume carries on. Clear page starts fresh (Undo clear brings it back).</li>
+    <li>If the microphone stops, a message appears at the bottom with Restart listening: one click starts it again. Start speaking also starts it again.</li>
+    <li>Tap the notebook name above the page to pick a notebook (Subject · Section), open a page, or start a new page. Pages stay in this browser only.</li>
+    <li>Save page, beside the page name, keeps what is on the practice page in a notebook. Opening or making a notebook while the practice page has words also keeps them there as a new page, so nothing is lost.</li>
+    <li>Export as PDF (in the notebook list, or under ⋯ for any notebook) saves every page of that notebook as a PDF file, made on this device with nothing uploaded. It uses a plain print font, with ruled lines, page names and dates.</li>
+    <li>Settings (the gear) has the writer speed, class presets, writer profiles, calibration, spelling, and backup.</li>
+    <li>Theme switches Auto, Light and Dark. Download saves the offline copy (inside Claude only).</li>
+    <li>Exam timer: pick 5 min, 30 min, 1 h, 2 h or 3 h, or type hours and minutes (1 minute to 5 hours) and press Set, then Start. The top button shows the time left. It runs on its own, separate from Start speaking, and keeps time with the page in the background. The time turns orange at 30 minutes left and red at 10 minutes (sooner for short timers), with a quiet note and no sound. Pause, Resume and Reset are in the same box. The length is remembered on this device.</li>
+  </ul>
+  <h3>Say these for punctuation</h3>
+  <ul>
+    <li>"full stop" . &nbsp; "period" . (at the end) &nbsp; "comma" , &nbsp; "question mark" ? &nbsp; "exclamation mark" !</li>
+    <li>"colon" : &nbsp; "semicolon" ; &nbsp; "hyphen" - &nbsp; "dash" – &nbsp; "apostrophe" ’ (say "it apostrophe s" for it’s)</li>
+    <li>"open bracket" ( &nbsp; "close bracket" )</li>
+    <li>"open quote" “ &nbsp; "close quote" ” &nbsp; also "quote ... unquote", "end quote", "double quotes", "inverted commas", "quotation marks" (also when heard as "coats" or "codes")</li>
+    <li>"open single quote" ‘ &nbsp; "close single quote" ’</li>
+  </ul>
+  <h3>Say these for layout</h3>
+  <ul>
+    <li>Numbers: "nine point one", "9 point 1" and "3 dot 14" are written as 9.1 and 3.14.</li>
+    <li>"new line" or "next line" (also when heard as "new live"): starts a new line. "new paragraph": leaves a blank line.</li>
+    <li>"point one" or "number one" (up to twenty), at the start of a sentence: a new line starting 1.</li>
+    <li>"bullet", "bullet point" or "bullet one", at the start of a sentence: a new line starting •</li>
+    <li>"section one", at the start of a sentence: Section 1 on its own line. "heading": starts a new line for a heading.</li>
+  </ul>
+  <h3>When the writer asks for a spelling</h3>
+  <ul>
+    <li>A small box opens at the writer's cursor with the word as heard. Say the letters one at a time, like "P, H, O" ("double T" writes TT), or type them.</li>
+    <li>A word once spelled is remembered on this device. Next time the writer writes it without stopping, but more slowly the next 3 times (twice as long, then 1.5 times, then a little slower), like someone still learning it. Settings lists these words, with Remove.</li>
+    <li>Say "done" (or "finished", "that's it"), press Enter or press Done. Words said after "done" are written too.</li>
+    <li>"start again" clears the letters. "skip" writes the word as it was heard. The writer waits until "done" or "skip"; other words said meanwhile are left out of the spelling.</li>
+  </ul>
+  <h3>Fixing words afterwards</h3>
+  <ul>
+    <li>Tap or click any written word to change it in the same small box (type, or say the letters, then "done").</li>
+    <li>Say "correct" and the word, at the start of a sentence (for example "correct photosyl"), to change the last place it appears.</li>
+    <li>Say "scratch that" to take back the last word.</li>
+  </ul>
+  <p class="note">In the offline file (opened from Downloads), Chrome asks for the microphone each time listening starts, and stops listening after a long pause; press Restart listening to carry on, which asks once. From the web link, listening carries on by itself until Stop.</p>
+  <p class="note">The writer starts on each word as soon as it is heard, then keeps to the set speed; anything said faster waits in line and the bar shows the gap. If the speech service changes a word it has not written yet, the writer uses the corrected word. If "Write punctuation only when it is said out loud" is off in Settings, the service's own punctuation is used instead.</p>
+</div></div>
+<aside class="drawer" id="settings" aria-label="Settings" hidden>
+  <div class="dhead"><h2>Settings</h2><button id="closeSet" type="button">Close</button></div>
+  <details id="dNow" open><summary>This session</summary><div class="dbody" aria-live="polite">
+      <div class="stats">
+        <div><b id="sSpeak">0</b><span>speaking speed, words a minute</span></div>
+        <div><b id="sMax">0</b><span>most words the writer fell behind</span></div>
+        <div><b id="sGreen">-</b><span>time spent in the green</span></div>
+        <div><b id="sWords">0</b><span>words written</span></div>
+      </div>
+
+    <p class="sub" id="rate">Writer speed: set to 10 words a minute.</p>
+    <p class="heard" id="heard"></p>
+    <p class="micnote" id="micnote">Checking the microphone...</p>
+    <p class="micnote bad" id="voicenote" hidden></p>
+    <div class="row" id="micfix" hidden><button id="dl2" type="button">Download offline copy</button></div>
+    <div class="row"><button id="hold" type="button">Pause writer</button><button id="clear" type="button">Clear page</button></div>
+    <div hidden><b id="stateTxt">Idle</b><span id="submsg"></span><span id="counts">Heard 0 words. Written 0. Waiting 0.</span><span id="who"></span></div>
+    <details class="sub2"><summary>Type instead, or play an example</summary>
+      <div class="row"><button id="demo" type="button">Play a fast example</button></div>
+      <label for="typed">Type (or paste) what is said</label>
+      <textarea id="typed" placeholder="The water cycle has four stages comma evaporation comma condensation comma precipitation and collection full stop"></textarea>
+      <div class="row"><button id="send" type="button">Give to writer</button></div>
+    </details>
+  </div></details>
+  <details id="dWriter"><summary>Writer and speed</summary><div class="dbody">
+      <label for="profSel">Writer profile</label>
+      <div class="pick"><select id="profSel" data-nohot></select><button id="profSave" type="button">Save as profile</button><button id="profUpd" type="button">Update</button><button id="profDel" type="button">Delete</button></div>
+      <div id="profForm" hidden>
+        <label for="profName">Writer's name</label><input id="profName" type="text" maxlength="40" autocomplete="off" data-nohot>
+        <label for="profAge">Writer's age (optional)</label><input id="profAge" type="number" min="5" max="99" inputmode="numeric" data-nohot>
+        <div class="row"><button id="profOk" type="button">Save profile</button><button id="profCancel" type="button">Cancel</button></div>
+      </div>
+      <p class="note" id="profNote">A profile keeps one writer's speed, pauses and spelling settings, so next time you only pick it. Profiles stay in this browser and in your backup file.</p>
+      <label for="level">Writer level</label>
+      <select id="level">
+        <optgroup label="School classes (copying speed, from research)">
+        <option value="4">Class 1 writer (about 4 words a minute)</option>
+        <option value="7">Class 2 writer (about 7 words a minute)</option>
+        <option value="10" selected>Class 3 writer (about 10 words a minute)</option>
+        <option value="13">Class 4 writer (about 13 words a minute)</option>
+        <option value="15">Class 5 writer (about 15 words a minute)</option>
+        <option value="17">Class 6 writer (about 17 words a minute)</option>
+        <option value="20">Class 7 writer (about 20 words a minute)</option>
+        <option value="23">Class 8 writer (about 23 words a minute)</option>
+        <option value="24">Class 9 writer (about 24 words a minute)</option>
+        <option value="25">Class 10 writer (about 25 words a minute)</option>
+        <option value="26">Class 11 writer (about 26 words a minute)</option>
+        <option value="28">Class 12 writer (about 28 words a minute)</option>
+        </optgroup>
+        <optgroup label="Adults (thin data, rough)">
+        <option value="a:25">Adult 18 to 25 (about 25 words a minute)</option>
+        <option value="a:20">Adult 26 to 40 (about 20 words a minute)</option>
+        <option value="a:15">Adult over 40 (about 15 words a minute)</option>
+        </optgroup>
+        <option value="c">Custom speed</option>
+      </select>
+      <label for="wpmn">Writing speed, words a minute (change it any time)</label>
+      <div class="pace">
+        <button id="slower" class="sq" type="button" aria-label="Slower by one word a minute">&minus;</button>
+        <input id="wpmn" type="number" min="3" max="60" step="1" value="10" inputmode="numeric">
+        <button id="faster" class="sq" type="button" aria-label="Faster by one word a minute">+</button>
+        <span>words a minute</span>
+      </div>
+      <input id="wpm" type="range" min="3" max="60" value="10" aria-label="Writing speed slider">
+      <p class="hint" id="pacehint" hidden></p>
+      <p class="note">Class 1 to 9 speeds are average copying speeds from Graham and others (1998); Class 10 to 12 continue that trend, checked against Hedderly (1995). Adult speeds are rough. Real writers vary a lot, so calibrate or set your own.</p>
+      <label class="check"><input id="pause" type="checkbox" checked> Writer pauses at commas and full stops, like a real writer</label>
+      <label class="check"><input id="stopwrite" type="checkbox" checked> Writer stops when you press Stop (untick to let the writer finish what it heard)</label>
+      <label class="check"><input id="showRate" type="checkbox"> Show set and actual writer speed under the page</label>
+      <label class="check"><input id="talk" type="checkbox"> Speak the writer's reminders aloud when typing (never while the microphone is on, because the computer voice can cut it off; warnings always show beside Start speaking)</label>
+  </div></details>
+  <details id="dSpell"><summary>Spelling</summary><div class="dbody">
+      <label for="spellMode">Ask for spellings</label>
+      <select id="spellMode">
+        <option value="class" selected>Yes, hard words</option>
+        <option value="list">Only my list</option>
+        <option value="off">Never</option>
+      </select>
+      <p class="hint" id="hardNote"></p>
+      <p class="note">A slower writer asks about shorter words. These are rough guesses. Each word is asked once; after that it is remembered (see below), so it is not asked again.</p>
+      <label for="spellList">Your own words to ask about (separate with commas)</label>
+      <textarea id="spellList" placeholder="chlorophyll, parliament"></textarea>
+      <p class="lab">Words already spelled (no stop next time; the writer is slower on them for the next 3 times)</p>
+      <ul class="spelled" id="spelledList"></ul>
+      <div class="row"><button id="spelledClear" type="button" hidden>Forget all spelled words</button></div>
+  </div></details>
+  <details id="dCal"><summary>Calibrate for your writer</summary><div class="dbody" id="calib">
+      <div id="cIntro">
+        <p class="note">First time? In about 3 minutes, measure how fast the speaker talks and how fast your writer really writes, and the writer speed is set for you. For a quick try or a demo, skip this and use the class presets.</p>
+        <div class="row"><button id="cStart" class="main" type="button">Start calibration</button><button id="cSkip" type="button">Skip, use defaults</button></div>
+      </div>
+      <div id="cDone" hidden>
+        <p class="sub" id="cDoneTxt">Using the class presets.</p>
+        <div class="row"><button id="cAgain" type="button">Calibrate</button></div>
+      </div>
+      <div id="cS1" hidden>
+        <h3>Step 1 of 3: a speaking sample</h3>
+        <p class="note">Ask one question and answer it out loud for 30 seconds, the way it would be answered in the exam. For example: "Explain how plants make their food" or "Tell me about your last holiday".</p>
+        <div class="row"><button id="s1Go" class="main" type="button">Start 30-second sample</button><button id="s1Skip" type="button">Skip this step</button></div>
+        <p class="clock" id="s1Clock" hidden></p>
+        <p class="heard" id="s1Live"></p>
+        <p class="hint" id="s1Res" hidden></p>
+        <div id="s1Manual" hidden><label for="s1Words">Words said (count them yourself)</label><input id="s1Words" type="number" min="0" inputmode="numeric"></div>
+        <div class="row"><button id="s1Next" type="button" hidden>Next: writer test</button><button id="s1Redo" type="button" hidden>Record again</button></div>
+      </div>
+      <div id="cS2" hidden>
+        <h3>Step 2 of 3: writer speed test</h3>
+        <p class="note" id="s2Note">Give your writer pen and paper. Press Start, and the writer writes down what they hear. Pause it whenever the writer falls behind. Press Writer finished once they have written the last word.</p>
+        <label for="s2Src">What the writer works from</label>
+        <select id="s2Src"></select>
+        <div class="row"><button id="s2Go" class="main" type="button">Start</button><button id="s2Hold" type="button" hidden>Pause</button><button id="s2Done" type="button" hidden>Writer finished</button></div>
+        <p class="clock" id="s2Clock" hidden></p>
+        <p class="hint" id="s2Text" hidden></p>
+        <div id="s2Count" hidden>
+          <label for="s2Words">How many words did the writer get down?</label>
+          <div class="pace"><input id="s2Words" type="number" min="0" inputmode="numeric"><button id="s2Calc" type="button">Work out speed</button></div>
+        </div>
+        <div class="row"><button id="s2Back" type="button">Back</button><button id="s2Skip" type="button">Skip, type a speed</button></div>
+      </div>
+      <div id="cS3" hidden>
+        <h3>Step 3 of 3: set the writer speed</h3>
+        <p class="hint" id="s3Sum"></p>
+        <label for="s3Wpm">Writer speed to use (change it if you like)</label>
+        <div class="pace"><input id="s3Wpm" type="number" min="3" max="60" inputmode="numeric"><span>words a minute</span></div>
+        <div class="row"><button id="s3Use" class="main" type="button">Use this speed</button><button id="s3Redo" type="button">Start over</button></div>
+      </div>
+      <p class="note">The voice sample is never kept: it stays in this page's memory only, and is gone when you close the page or press Start over. Only the writer speed you choose is remembered in this browser.</p>
+  </div></details>
+  <details id="dNbBackup"><summary>Notebooks and backup</summary><div class="dbody">
+        <div class="row"><button id="nbExport" type="button">Export backup</button><button id="nbImport" type="button">Import backup</button><button id="nbWipe" type="button">Delete all notebooks</button></div>
+        <input id="nbFile" type="file" accept=".json,application/json" hidden>
+        <p class="sub" id="nbBackupNote" aria-live="polite"></p>
+        <p class="note">Pages are saved only in this browser on this laptop, and never uploaded. Export backup saves them to a file you keep.</p>
+      </div></details>
+  <details id="dHelpCmds"><summary>Help and spoken commands</summary><div class="dbody">
+      <label class="check"><input id="spoken" type="checkbox" checked> Write punctuation only when it is said out loud</label>
+      <div class="row"><button id="openHelp2" type="button">Show all spoken commands and help</button></div>
+      <div class="row"><button id="dl" type="button" hidden>Download offline copy</button></div>
+      <p class="note" id="dlnote" hidden>The offline copy is one file. Open it in Chrome on any laptop, with internet on for speech.</p>
+  </div></details>
+  <p class="note fine">A practice tool only, made as a first mock. It doesn't diagnose or measure anything medical. On the practice page nothing said is saved until you press Save page. Pages in a notebook stay in this browser on this device only, and are never uploaded. In Chrome, the browser's own speech service turns speech into text. Version 9.5.</p>
+</aside>
+<script>
+/*ENGINE-START*/
+// The pretend writer: a queue of characters written one at a time.
+// pause() stops writing at once and keeps what is waiting; resume() carries on;
+// clear() throws away what is waiting; setWpm() changes speed straight away,
+// including the wait before the next character, and never skips anything.
+// push(text,f): f is the share of a word each unit of character weight stands for
+// (one number, or one per character), so each word takes exactly one minute / wpm.
+function makeWriter(o){
+  const w={queue:'',qf:[],wpm:10,paused:false,writing:false,timer:null,delay:0,started:0};
+  function schedule(d){w.delay=d;w.started=o.now();w.timer=o.setTimeout(step,d)}
+  function stopTimer(){if(w.timer!==null){o.clearTimeout(w.timer);w.timer=null}}
+  function step(){
+    w.timer=null;
+    if(w.paused){w.writing=false;return}
+    if(!w.queue){w.writing=false;if(o.onIdle)o.onIdle();return}
+    if(o.hold&&o.hold()){w.writing=false;return}   // e.g. waiting for a word to be spelled
+    const ch=w.queue[0],f=w.qf.shift();w.queue=w.queue.slice(1);
+    o.onChar(ch);
+    schedule(o.delayFor(ch,w.wpm,f));
+  }
+  w.push=(t,f)=>{w.queue+=t;for(let i=0;i<t.length;i++)w.qf.push(Array.isArray(f)?f[i]:f);w.kick()};
+  w.kick=()=>{if(w.writing||w.paused||!w.queue)return;w.writing=true;step()};
+  w.pause=()=>{w.paused=true;stopTimer();w.writing=false};
+  w.resume=()=>{w.paused=false;w.kick()};
+  w.clear=()=>{stopTimer();w.queue='';w.qf=[];w.writing=false};
+  w.setWpm=v=>{
+    v=+v;if(!(v>0))return;const old=w.wpm;w.wpm=v;
+    if(w.timer!==null){const left=Math.max(0,w.delay-(o.now()-w.started));stopTimer();schedule(left*old/v)}
+  };
+  return w;
+}
+function countWords(t){return (t.match(/[A-Za-z0-9\u0900-\u0FFF']+/g)||[]).length}
+// how long the writer lingers on each kind of character (pauses at commas and full stops)
+function charWeight(ch,pauses){if(!pauses)return 1;if(ch===','||ch===':')return 4;if(ch==='.'||ch==='?'||ch==='!')return 7;if(ch==='\n')return 6;return 1}
+// one factor per character: each word, with the spaces and punctuation after it, gets exactly one word's time,
+// so the writer keeps to the set words a minute whatever the word lengths (pauses come out of that word's time)
+function wordFactors(t,pauses){
+  const isW=ch=>/[A-Za-z0-9\u0900-\u0FFF']/.test(ch),out=new Array(t.length).fill(1/6);
+  let start=0,seenWord=false,i=0;
+  const close=end=>{let tw=0;for(let k=start;k<end;k++)tw+=charWeight(t[k],pauses);if(tw)for(let k=start;k<end;k++)out[k]=1/tw;start=end};
+  for(;i<t.length;i++){if(isW(t[i])){if(seenWord&&i>0&&!isW(t[i-1]))close(i);seenWord=true}}
+  if(seenWord)close(t.length);
+  return out;
+}
+// words a minute from a word count and a time in milliseconds
+function wpmFrom(words,ms){words=+words;if(!(words>0)||!(ms>=3000))return null;return Math.round(words/(ms/60000))}
+// pauses of 1 second or more between bits of speech, from loudness readings taken every stepMs
+function pauseStats(levels,stepMs){
+  if(!levels||levels.length<10)return null;
+  const sorted=[...levels].sort((a,b)=>a-b),loud=sorted[Math.floor(sorted.length*0.9)];
+  if(!(loud>0))return null;
+  const thr=Math.max(0.01,loud*0.25),minRun=Math.ceil(1000/stepMs);
+  let talk=0,pauses=0,run=0,started=false;
+  for(const v of levels){if(v>=thr){if(started&&run>=minRun)pauses++;run=0;started=true;talk++}else run++}
+  return {pauses,talkShare:Math.round(talk/levels.length*100)};
+}
+// short pieces for the computer voice, so Pause and Play never lose more than a few words
+function chunkText(t,max){
+  max=max||12;const out=[];
+  for(const sent of (t.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*/g)||[])){
+    const w=sent.trim().split(' ').filter(Boolean);
+    for(let i=0;i<w.length;i+=max)out.push(w.slice(i,i+max).join(' '));
+  }
+  return out;
+}
+// notebooks: check and tidy saved or imported data, and merge a backup into what is here
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function validBook(b){
+  const keepSpell=(o,st)=>{if(st.spelled&&typeof st.spelled==='object'){const m={};for(const [k,v] of Object.entries(st.spelled).slice(0,500)){const sp=typeof v==='string'?v:v&&v.s,n=v&&typeof v.n==='number'?Math.max(0,Math.min(9,Math.round(v.n))):3;if(/^[a-z']{1,40}$/.test(k)&&typeof sp==='string'&&/^[a-z']{1,40}$/.test(sp))m[k]={s:sp,n}}o.settings.spelled=m}if(typeof st.spellList==='string')o.settings.spellList=st.spellList.slice(0,4000);if(['class','list','off'].includes(st.spellMode))o.settings.spellMode=st.spellMode};
+  if(!b||typeof b!=='object'||!Array.isArray(b.subjects))return null;
+  const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',num=x=>typeof x==='number'&&isFinite(x)?x:0;
+  const seen=new Set(),id=x=>{let v=typeof x==='string'&&/^[a-z0-9]{1,40}$/i.test(x)?x:newId();while(seen.has(v))v=newId();seen.add(v);return v};
+  const arr=(x,n)=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object').slice(0,n):[];
+  const out={app:'scribe-pace-trainer',v:1,subjects:[],settings:{}};
+  for(const s of arr(b.subjects,100)){
+    const S={id:id(s.id),name:str(s.name,60).trim()||'Subject',sections:[]};
+    for(const c of arr(s.sections,200)){
+      const C={id:id(c.id),name:str(c.name,60).trim()||'Section',answers:[]};
+      for(const a of arr(c.answers,1000))C.answers.push(Object.assign({id:id(a.id),title:str(a.title,80).trim()||'Answer',text:str(a.text,200000),created:num(a.created),updated:num(a.updated)},a.auto===true?{auto:true}:{}));
+      S.sections.push(C);
+    }
+    out.subjects.push(S);
+  }
+  const st=b.settings&&typeof b.settings==='object'?b.settings:{};
+  if(typeof st.wpm==='number'&&st.wpm>=3&&st.wpm<=60){out.settings.wpm=Math.round(st.wpm);out.settings.calDate=num(st.calDate)}
+  keepSpell(out,st);
+  if(['auto','light','dark'].includes(st.theme))out.settings.theme=st.theme;
+  if(typeof st.examMin==='number'&&st.examMin>=1&&st.examMin<=300)out.settings.examMin=Math.round(st.examMin);
+  out.profiles=arr(b.profiles,50).map(p=>({id:id(p.id),name:str(p.name,40).trim()||'Writer',age:typeof p.age==='number'&&p.age>=5&&p.age<=99?Math.round(p.age):null,
+    wpm:typeof p.wpm==='number'&&p.wpm>=3&&p.wpm<=60?Math.round(p.wpm):10,pauses:p.pauses!==false,spellMode:['class','list','off'].includes(p.spellMode)?p.spellMode:'class',spellList:str(p.spellList,4000)}));
+  return out;
+}
+function mergeBooks(a,b){
+  let added=0,updated=0;const same=(x,y)=>x.toLowerCase()===y.toLowerCase();
+  for(const s of b.subjects){
+    let S=a.subjects.find(x=>x.id===s.id)||a.subjects.find(x=>same(x.name,s.name));
+    if(!S){S={id:s.id,name:s.name,sections:[]};a.subjects.push(S)}
+    for(const c of s.sections){
+      let C=S.sections.find(x=>x.id===c.id)||S.sections.find(x=>same(x.name,c.name));
+      if(!C){C={id:c.id,name:c.name,answers:[]};S.sections.push(C)}
+      for(const ans of c.answers){
+        const A=C.answers.find(x=>x.id===ans.id);
+        if(!A){C.answers.push(Object.assign({},ans));added++}
+        else if(ans.updated>A.updated){Object.assign(A,ans);updated++}
+      }
+    }
+  }
+  if(!a.settings.wpm&&b.settings.wpm){a.settings.wpm=b.settings.wpm;a.settings.calDate=b.settings.calDate}
+  a.profiles=a.profiles||[];for(const p of (b.profiles||[]))if(!a.profiles.some(x=>x.id===p.id))a.profiles.push(Object.assign({},p));
+  return {added,updated};
+}
+// spelling: turn what the speech engine heard ("P H O", "pee aitch oh", "double t") into letters
+const LETTER_NAMES={a:'a',ay:'a',eh:'a',b:'b',be:'b',bee:'b',c:'c',see:'c',sea:'c',cee:'c',si:'c',d:'d',dee:'d',e:'e',ee:'e',f:'f',ef:'f',eff:'f',g:'g',gee:'g',ji:'g',jee:'g',h:'h',aitch:'h',haitch:'h',i:'i',eye:'i',j:'j',jay:'j',k:'k',kay:'k',l:'l',el:'l',ell:'l',m:'m',em:'m',n:'n',en:'n',o:'o',oh:'o',p:'p',pee:'p',pea:'p',pi:'p',q:'q',cue:'q',queue:'q',kew:'q',r:'r',ar:'r',are:'r',s:'s',es:'s',ess:'s',t:'t',tee:'t',tea:'t',u:'u',you:'u',v:'v',vee:'v',w:'w',x:'x',ex:'x',y:'y',why:'y',wye:'y',z:'z',zed:'z',zee:'z'};
+function parseLetters(t,word,sofar){
+  const low=t.toLowerCase();
+  const cmd=/\b(done|finished|that's it|that is it)\b/.test(low)?'done':/\b(start again|start over|clear|restart)\b/.test(low)?'again':/\b(skip)\b/.test(low)?'skip':null;
+  const tok=low.replace(/that'?s it|that is it/g,' ').replace(/double[\s-]+(you|u)\b/g,' w ').replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+  let out='',ignored=[];
+  for(let i=0;i<tok.length;i++){
+    const k=tok[i];
+    if(/^(done|finished|start|again|over|clear|restart|skip|capital|small|letter|and|then|comma)$/.test(k))continue;
+    if(k==='double'&&LETTER_NAMES[tok[i+1]]){out+=LETTER_NAMES[tok[i+1]].repeat(2);i++;continue}
+    if(word&&/^[a-z]{2,6}$/.test(k)&&word.startsWith((sofar||'')+out+k)){out+=k;continue}   // "sci" for s-c-i at the start of "scientific"
+    if(LETTER_NAMES[k]){out+=LETTER_NAMES[k];continue}
+    if(word&&/^[a-z]{2,6}$/.test(k)&&word.includes(k)&&!/^(the|and|but|for|you|are|is|it|to|of|in|on|we|he|she|they|that|this|was)$/.test(k)){out+=k;continue}   // a run of letters from the word
+    ignored.push(k);
+  }
+  return {letters:out,cmd,ignored};
+}
+// is this word one the writer would ask about? maxLen comes from the writer's speed (younger writer, shorter words)
+const SUBJECT_WORDS='photosynthesis evaporation condensation precipitation chlorophyll carbohydrates respiration digestion nutrition ecosystem environment temperature atmosphere electricity magnetism friction gravity molecule organism vertebrate invertebrate habitat pollination germination fertilisation fertilization reproduction democracy parliament constitution government legislature judiciary executive citizenship fundamental independence civilisation civilization agriculture irrigation population latitude longitude continent peninsula plateau monsoon resources panchayat municipality election amendment sculpture architecture rhythm biodiversity conservation deforestation pollution manuscript inscription'.split(' ');
+function writerMaxLen(wpm){return wpm<=5?5:wpm<=8?7:wpm<=13?9:wpm<=20?11:13}
+// everyday long words a school writer already knows, so they are not asked about
+const COMMON_LONG=new Set('because between through without something everything anything nothing everyone someone together children another however question questions answer answers example examples sentence sentences paragraph beautiful teacher teachers morning evening yesterday tomorrow country picture pictures important remember understand interesting problem problems already although actually history science written writing reading getting looking thinking working playing started finished happened believe brother brothers sister sisters mother father kitchen weather outside inside himself herself itself themselves yourself whatever whether perhaps probably certainly suddenly finally usually sometimes possible special several building company minutes hundred thousand million notebook computer internet homework students student chapter section describe explain mention following provide process different difference family friends friend because important clothes animals animal village through thought thoughts stopped walking talking running wanted needed learned learning without because'.split(' '));
+// the shortest word length a writer at this speed asks about: a slower writer asks about shorter words
+function minHardLen(wpm){return wpm<=8?6:wpm<=20?7:wpm<=35?8:9}
+function isHardWord(word,mode,wpm,custom){
+  const w=word.toLowerCase().replace(/[^a-z]/g,'');if(!w||mode==='off')return false;
+  if(custom&&custom.has(w))return true;
+  if(mode==='list')return false;
+  if(wpm<=35&&SUBJECT_WORDS.includes(w))return true;
+  if(COMMON_LONG.has(w)||COMMON_LONG.has(w.replace(/s$/,'')))return false;
+  return w.length>=minHardLen(wpm);
+}
+function mmss(ms){const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+/*ENGINE-END*/
+{
+const $=id=>document.getElementById(id);
+const written=$('written'),sheet=$('sheet');
+const pen=written.querySelector('.pen');
+let writtenText='';
+let wordsWritten=0,maxBehind=0,greenMs=0,totalMs=0,lastTick=performance.now();
+let spokenLog=[];      // [time, wordCount] for speaking speed
+let heardWords=0;
+let activeMs=0,activeStamp=null,doneAt=[];   // writing time, and when each word was finished
+function tickActive(){const now=performance.now();if(activeStamp!==null&&writer.writing&&!writer.paused)activeMs+=now-activeStamp;activeStamp=now}
+// average since the round (or the last speed change) began; long words take longer, so a short window would jump about
+function actualWpm(){if(activeMs<20000||doneAt.length<3)return null;return doneAt.length/(activeMs/60000)}
+
+function charDelay(ch,wpm,f){
+  // each chunk's words take exactly 60/wpm seconds each, pauses included;
+  // the pauses at commas and full stops come out of that time, like a real writer
+  if(!(f>0))f=1/6;
+  return charWeight(ch,$('pause').checked)*f*60000/wpm;
+}
+
+const writer=makeWriter({
+  setTimeout:(f,d)=>setTimeout(f,d),clearTimeout:t=>clearTimeout(t),now:()=>performance.now(),
+  delayFor:charDelay,
+  onChar:ch=>{tickActive();pen.before(document.createTextNode(ch));writtenText+=ch;
+    if(/[A-Za-z0-9\u0900-\u0FFF']/.test(ch)&&!/^[A-Za-z0-9\u0900-\u0FFF']/.test(writer.queue))doneAt.push(activeMs);   // last letter of a word
+    sheet.scrollTop=sheet.scrollHeight;update()},
+  onIdle:()=>{tickActive();update()},
+  hold:()=>holdForSpelling()
+});
+
+function pendingWords(){return countWords(writer.queue)}
+function countWritten(){
+  // a word is only counted once it is fully written
+  let n=countWords(writtenText);
+  if(/[A-Za-z0-9']$/.test(writtenText)&&/^[A-Za-z0-9']/.test(writer.queue)) n--;
+  return Math.max(0,n);
+}
+
+// spoken punctuation and layout. Markers stand in for marks whose spacing is worked out afterwards.
+const MK={qo:'\uE001',qc:'\uE002',sqo:'\uE003',sqc:'\uE004',apo:'\uE005',hy:'\uE006',bo:'\uE007',bc:'\uE008',qt:'\uE009',sqt:'\uE00A'};
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,first:1,second:2,third:3};
+const NUM='(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|[1-9]|1[0-9]|20)';
+const numOf=w=>NUMW[w.toLowerCase()]||+w;
+const QWORD='(?:quotes?|quotations?(?:\\s+marks?)?|inverted\\s+comm?as?|coats?|codes?|cotes?|quots?)';   // Chrome often hears "quotes" as "coats" or "codes"
+const PUNCT=[
+  [/\b(?:new|next)[\s-]*paragraphs?\b/gi,'\n\n'],
+  [/\b(?:new|next)[\s-]*(?:lines?|live|lie|lane|lyne)\b|\bnewline\b/gi,'\n'],
+  // list and section commands, only at the start of what was said or right after a new line
+  [new RegExp('(^|\\n)\\s*(?:point|number)\\s+'+NUM+'\\b[\\s,.:]*','gi'),(m,a,n)=>'\n'+numOf(n)+'. '],
+  [new RegExp('(^|\\n)\\s*bullet(?:\\s+point)?(?:\\s+'+NUM+')?\\b[\\s,.:]*','gi'),'\n\u2022 '],
+  [new RegExp('(^|\\n)\\s*section\\s+'+NUM+'\\b[\\s,.:]*','gi'),(m,a,n)=>'\nSection '+numOf(n)+'\n'],
+  [/(^|\n)\s*heading\b[\s,.:]*/gi,'\n'],
+  // quotation marks (before "comma", because of "inverted commas")
+  [new RegExp('\\b(?:open|opening|start|begin)\\s+single\\s+'+QWORD+'\\b','gi'),MK.sqo],
+  [new RegExp('\\b(?:close|closed|closing|end)\\s+single\\s+'+QWORD+'\\b','gi'),MK.sqc],
+  [/\bsingle\s+(?:quotes?|coats?|codes?|cotes?|quots?|quotation\s+marks?|inverted\s+comm?as?)\b/gi,MK.sqt],
+  [new RegExp('\\b(?:open|opening|start|begin)\\s+(?:double\\s+)?'+QWORD+'\\b','gi'),MK.qo],
+  [new RegExp('\\b(?:close|closed|closing|end)\\s+(?:double\\s+)?'+QWORD+'\\b','gi'),MK.qc],
+  [/\bun[\s-]?quote\b/gi,MK.qc],
+  [/\b(?:double\s+(?:quotes?|coats?|codes?|cotes?|quots?)|quotation\s+marks?|inverted\s+comm?as?)\b/gi,MK.qt],
+  // brackets
+  [/\b(?:open|opening|left|start)\s+(?:round\s+)?(?:brackets?|parenthes[ie]s)\b|\bbracket\s+open\b/gi,MK.bo],
+  [/\b(?:close|closed|closing|right|end)\s+(?:round\s+)?(?:brackets?|parenthes[ie]s)\b|\bbracket\s+close[d]?\b/gi,MK.bc],
+  // stops and the rest
+  [/\bfull[\s-]*stops?\b|\bfullstop\b/gi,'.'],
+  [/\bperiod\b(?=\s*(?:$|\n|\uE002|\uE004|\uE008))/gi,'.'],
+  [/\bquestion[\s-]*marks?\b/gi,'?'],
+  [/\bexclamation[\s-]*(?:marks?|points?)\b/gi,'!'],
+  [/\bsemi[\s-]*colons?\b/gi,';'],
+  [/\bcolons?\b/gi,':'],
+  [/\bcommas?\b/gi,','],
+  [/\bapostrophe\b/gi,MK.apo],
+  [/\bhyphen\b/gi,MK.hy],
+  [/\bdash\b/gi,' \u2013 ']
+];
+// "quote ... unquote": a bare "quote" opens a quotation at the start, or when it is closed later on
+function bareQuote(t){
+  return t.replace(/\bquote\b/gi,(m,i,all)=>{const after=all.slice(i+m.length);return (i===0||/^\s*$/.test(all.slice(0,i))||after.includes(MK.qc))?MK.qo:m});
+}
+// open-or-close marks follow what is already on the page
+function resolveToggles(t,before){
+  let dq=((before.match(/\u201C/g)||[]).length-(before.match(/\u201D/g)||[]).length)>0;
+  let sq=((before.match(/\u2018/g)||[]).length-(before.match(/\u2019(?![a-z])/gi)||[]).length)>0;
+  let out='';
+  for(const ch of t){
+    if(ch===MK.qo){dq=true;out+=ch}else if(ch===MK.qc){dq=false;out+=ch}
+    else if(ch===MK.qt){out+=dq?MK.qc:MK.qo;dq=!dq}
+    else if(ch===MK.sqo){sq=true;out+=ch}else if(ch===MK.sqc){sq=false;out+=ch}
+    else if(ch===MK.sqt){out+=sq?MK.sqc:MK.sqo;sq=!sq}
+    else out+=ch;
+  }
+  return out;
+}
+function spaceMarks(t){
+  const O='\uE001\uE003\uE007',C='\uE002\uE004\uE008',J='\uE005\uE006';
+  t=t.replace(new RegExp('[ \\t]+(?=[,.;:?!'+C+J+'])','g'),'');          // no space before closing marks
+  t=t.replace(new RegExp('(['+O+J+'])[ \\t]+','g'),'$1');                // no space after opening marks
+  t=t.replace(/([,;:?!])\1+/g,'$1').replace(/\.{2,}/g,'.');                // a mark said twice is written once
+  t=t.replace(/([,.;:?!])(?=[A-Za-z0-9\u2022])/g,'$1 ');                   // a space after a mark, before the next word
+  t=t.replace(new RegExp('([A-Za-z0-9,.;:?!'+C+'])(['+O+'])','g'),'$1 $2');   // a space before an opening mark
+  t=t.replace(new RegExp('(['+C+'])(?=[A-Za-z0-9])','g'),'$1 ');          // and after a closing one
+  return t.replace(/\uE001/g,'\u201C').replace(/\uE002/g,'\u201D').replace(/\uE003/g,'\u2018').replace(/\uE004/g,'\u2019')
+          .replace(/\uE005/g,'\u2019').replace(/\uE006/g,'-').replace(/\uE007/g,'(').replace(/\uE008/g,')');
+}
+function clean(t,before,mid){
+  before=before||'';
+  if($('spoken').checked){
+    // decimals: "9.1", "9 point 1", "nine point one", "3 dot 14" (also when the number before was already written)
+    const DIG={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+    const dn=x=>DIG[x.toLowerCase()]!==undefined?String(DIG[x.toLowerCase()]):x;
+    const NW='(\\d+|zero|one|two|three|four|five|six|seven|eight|nine)';
+    t=t.replace(new RegExp('\\b'+NW+'\\s+(?:point|dot)\\s+'+NW+'\\b','gi'),(m,a,b)=>dn(a)+'\uE0FE'+dn(b)).replace(/(\d)\.(\d)/g,'$1\uE0FE$2');
+    if(/\d\s*$/.test(before))t=t.replace(new RegExp('^\\s*(?:point|dot)\\s+'+NW+'\\b','i'),(m,b)=>'\uE0FE'+dn(b));
+    t=t.replace(/[.,!?;:]/g,' ');   // the speech service's own marks; only the spoken ones are written
+    if(mid)t='\uE0FF '+t;   // the middle of a phrase: "point one", "bullet" and a bare "quote" are ordinary words here
+    for(const [r,s] of PUNCT) t=t.replace(r,s);
+    t=bareQuote(t);if(mid)t=t.replace(/^\uE0FF ?/,'');t=resolveToggles(t,before);t=spaceMarks(t);t=t.replace(/\uE0FE/g,'.');   // the decimal point last, so no space is put after it
+  }
+  t=t.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/^ +| +$/g,'');   // keep new lines at either end
+  return t;
+}
+
+// the writer's own spoken lines can come back through the microphone; drop a phrase only when it is
+// clearly that line, so the speaker's own words are never thrown away
+let lastSaidText='';
+function isEcho(raw){
+  if(performance.now()>=muteUntil||!lastSaidText)return false;
+  const norm=x=>x.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+  const a=norm(raw),b=new Set(norm(lastSaidText));
+  return a.length>0&&a.filter(x=>b.has(x)).length/a.length>=0.75;
+}
+let demoPage=false;   // the practice page holds only the fast example, which is not worth saving
+function addSpeech(raw,fromMic,mid){
+  if(!spell.demo)demoPage=false;
+  if(fromMic&&isEcho(raw)) return;
+  const sc=raw.match(/^(.*?)\bscratch\s+that\b[.,!?]?\s*(.*)$/i);
+  if(sc){if(sc[1].trim())addSpeech(sc[1],false,mid);scratchLast();if(sc[2].trim())addSpeech(sc[2],false,true);return}
+  const cw=!mid&&raw.trim().match(/^correct\s+([A-Za-z']+)[.!?]?$/i);
+  if(cw){if(!editWord(cw[1]))$('heard').textContent='Couldn\'t find "'+cw[1]+'" on the page to correct.';return}
+  const all=writtenText+writer.queue;
+  let t=clean(raw,all,mid); if(!t) return;
+  if(!all.trim())t=t.replace(/^\n+/,'');   // nothing on the page yet: no blank line at the top
+  if(!t)return;
+  const EMPTY=/\n(\u2022|\d{1,2}\.) ?$/;   // a bullet or number line with nothing on it yet is replaced by the next line
+  const em=/^\n/.test(t)&&(writtenText+writer.queue).match(EMPTY);
+  if(em){   // the empty line may be partly written already: take it out of what waits, then off the page
+    let n=em[0].length;const q=Math.min(n,writer.queue.length);
+    if(q){writer.queue=writer.queue.slice(0,writer.queue.length-q);writer.qf=writer.qf.slice(0,writer.qf.length-q);n-=q}
+    if(n)setWritten(writtenText.slice(0,writtenText.length-n));
+  }
+  const prevChar=(writtenText+writer.queue).slice(-1);
+  let chunk=(prevChar&&!/[\s\n(\u201C\u2018-]/.test(prevChar)&&!/^[.,!?:;)\u201D\u2019\n-]/.test(t)?' ':'')+t;   // ".1" after "9" joins it
+  // capitalise after a sentence end, a new line, or at the start
+  const before=all.replace(/[ \t]+$/,'');
+  if(!before.trim()||/[.!?\n]$/.test(before)) chunk=chunk.replace(/^(\s*[\u201C\u2018(\u2022]?\s*)([a-z])/,(m,s,c)=>s+c.toUpperCase());
+  chunk=chunk.replace(/([.!?]\s+[\u201C\u2018(]?|\n[\u201C\u2018(\u2022]?\s*)([a-z])/g,(m,a,c)=>a+c.toUpperCase());
+  spokenLog.push([performance.now(),countWords(t)]);heardWords+=countWords(t);
+  writer.push(chunk,wordFactors(chunk,$('pause').checked));   // if the writer is paused, the words wait
+  update();
+  nbTouch();
+}
+
+function speakingSpeed(){
+  const now=performance.now();
+  spokenLog=spokenLog.filter(([t])=>now-t<30000);
+  if(spokenLog.length<2) return null;
+  const words=spokenLog.reduce((a,[,n])=>a+n,0);
+  const span=Math.max(8000,now-spokenLog[0][0]);
+  return Math.round(words/(span/60000));
+}
+
+function update(){
+  const behind=pendingWords();
+  wordsWritten=countWritten();
+  if(!writer.paused) maxBehind=Math.max(maxBehind,behind);
+  const fill=$('fill');
+  const pct=Math.min(100,behind/15*100);
+  fill.style.width=(behind?Math.max(6,pct):0)+'%';
+  let col='var(--go)',m,s;
+  if(spell.active){col='var(--warn)';m='Waiting for a spelling: \u201C'+spell.word.toLowerCase()+'\u201D, or say "skip"';s='Spell it letter by letter, or press Skip under the question.'}
+  else if(writer.paused){col='var(--mute)';m='Writer paused';s=behind?behind+' word'+(behind==1?'':'s')+' still to write. Press Resume writer to carry on, or Clear page to start fresh.':'Nothing waiting. Speak or type to carry on.'}
+  else if(listening&&!recActive&&(rec||dict)&&performance.now()-lastRecEvent>2500){col='var(--stop)';m='Not listening. Press Restart listening';s='The speech service stopped. Restart listening starts it again.'}
+  else if(listening&&rec&&recActive&&!behind&&!writer.writing&&performance.now()-lastRecEvent>STALL_MS){col='var(--warn)';m='Nothing heard for a while. Speaking? Press Restart listening';s='If words do not appear while speaking, the speech service has stopped.'}
+  else if(!behind&&!writer.writing&&listening&&performance.now()-lastPartialAt<4000){m='Hearing you';s='Words reach the writer as the speech service settles them, within a couple of seconds.'}
+  else if(!behind&&!writer.writing){m='The writer is keeping up';s='Say the next sentence when you are ready.'}
+  else if(behind<=5){m='Good pace, keep going';s='The writer is '+behind+' word'+(behind==1?'':'s')+' behind.'}
+  else if(behind<=10){col='var(--warn)';m='Slow down, the writer is behind by '+behind+' words';s='Pause after this sentence.'}
+  else {col='var(--stop)';m='Stop and wait, the writer is behind by '+behind+' words';s='Wait until the bar turns green.'}
+  fill.style.background=col;
+  $('msg').textContent=m;$('submsg').textContent=s;$('msg').style.color=col==='var(--go)'?'':col;$('msg').classList.toggle('loud',col!=='var(--go)');
+  written.classList.toggle('paused',writer.paused);
+  $('hold').textContent=writer.paused?'Resume writer':'Pause writer';
+  const st=$('state');let lab,k='';
+  if(spell.active){lab='Waiting for a word to be spelled';k='pause'}
+  else if(micStarting){lab='Starting the microphone...'}
+  else if(listening&&writer.writing){lab='Listening, and the writer is writing';k='listen'}
+  else if(listening&&!recActive&&(rec||dict)&&performance.now()-lastRecEvent>2500){lab='Not listening';k='pause'}
+  else if(listening&&rec&&recActive&&performance.now()-lastRecEvent>STALL_MS){lab='Listening, but nothing heard for a while';k='pause'}
+  else if(listening&&performance.now()-lastPartialAt<4000){lab='Listening, hearing words';k='listen'}
+  else if(listening){lab='Listening, writer waiting for words';k='listen'}
+  else if(writer.paused){lab='Paused';k='pause'}
+  else if(writer.writing){lab='Writing';k='write'}
+  else lab='Idle';
+  st.className='dot'+(k?' '+k:'');st.title=lab;st.setAttribute('aria-label','Microphone: '+lab);$('stateTxt').textContent=lab;
+  $('counts').textContent='Heard '+heardWords+' word'+(heardWords==1?'':'s')+'. Written '+wordsWritten+'. Waiting '+behind+'.';
+  const aw=actualWpm();
+  $('rate').textContent='Writer speed: set to '+writer.wpm+' words a minute'+(aw===null?'':', averaging '+Math.round(aw)+' so far')+'.';
+  $('rate2').textContent='Set '+writer.wpm+' words a minute'+(aw===null?'':', actual '+Math.round(aw));$('rate2').hidden=!$('showRate').checked;
+  const sp=speakingSpeed();
+  if(sp!==null) $('sSpeak').textContent=sp;
+  $('sMax').textContent=maxBehind;
+  $('sWords').textContent=wordsWritten;
+  $('sGreen').textContent=totalMs>3000?Math.round(greenMs/totalMs*100)+'%':'-';
+}
+setInterval(()=>{
+  const now=performance.now(),dt=now-lastTick;lastTick=now;tickActive();
+  if(!writer.paused&&(writer.writing||listening)){totalMs+=dt;if(pendingWords()<=5)greenMs+=dt}
+  update();
+},500);
+
+// ---- writing speed: presets, slider, number box, minus and plus, all live ----
+const MINW=3,MAXW=60;
+let hintT=null;
+function setWpm(v,fromUser,keepSel){
+  v=Math.round(+v);if(!(v>=MINW))v=MINW;if(v>MAXW)v=MAXW;
+  if(v!==writer.wpm){tickActive();activeMs=0;doneAt=[]}   // the readout starts again at the new speed
+  writer.setWpm(v);
+  $('wpm').value=v;$('wpmn').value=v;
+  const sel=$('level');
+  const preset=[...sel.options].find(o=>o.value===String(v));
+  if(fromUser&&!keepSel) sel.value=preset?preset.value:'c';
+  const lab=sel.value==='c'?'Custom writer':/^a:/.test(sel.value)?sel.options[sel.selectedIndex].text.split(' (')[0]+' writer':sel.options[sel.selectedIndex].text.split(' (')[0];
+  $('who').textContent='Writer: '+lab.replace(' writer',' level')+', about '+v+' words a minute';
+  if(typeof writtenText==='string')update();
+  if(typeof hardNote==='function'&&$('hardNote'))try{hardNote()}catch(_){}
+  if(fromUser&&(writtenText||writer.queue)){
+    const h=$('pacehint');h.hidden=false;
+    h.textContent='Now writing at '+v+' words a minute. The writer carries on from where it was. For a fresh start, use Clear page under This session.';
+    clearTimeout(hintT);hintT=setTimeout(()=>{h.hidden=true},9000);
+  }
+}
+$('level').addEventListener('change',e=>{const v=e.target.value;if(v==='c'){$('wpmn').focus();return}setWpm(parseInt(v.replace(/^a:/,''),10),true,true)});
+$('wpm').addEventListener('input',e=>setWpm(e.target.value,true));
+$('wpmn').addEventListener('change',e=>setWpm(e.target.value,true));
+$('wpmn').addEventListener('input',e=>{const v=+e.target.value;if(v>=MINW&&v<=MAXW)setWpm(v,true)});
+$('slower').addEventListener('click',()=>setWpm(writer.wpm-1,true));
+$('faster').addEventListener('click',()=>setWpm(writer.wpm+1,true));
+
+// ---- pause, resume and clear ----
+function pauseWriter(){writer.pause();update()}
+function resumeWriter(){writer.resume();update()}
+$('hold').addEventListener('click',()=>{writer.paused?resumeWriter():pauseWriter()});
+
+// ---- corrections after writing ----
+function setWritten(t){writtenText=t;written.textContent='';if(t)written.append(document.createTextNode(t));written.append(pen);nbTouch();update()}
+// "scratch that": take back the last word, from what is still waiting if there is any, otherwise from the page
+function scratchLast(){
+  const cut=x=>x.replace(/\s*[A-Za-z0-9\u2019'-]+[^A-Za-z0-9\u2019'-]*\s*$/,'');
+  if(/[A-Za-z0-9]/.test(writer.queue)){writer.queue=cut(writer.queue);writer.qf=wordFactors(writer.queue,$('pause').checked)}
+  else setWritten(cut(writtenText));
+  $('heard').textContent='Scratched the last word.';update();
+}
+// open the spelling box to change a word already on the page (by "correct <word>" or by tapping it)
+function editAt(start,end){
+  if(spell.active||start<0||end<=start)return false;
+  spell.edit={start,end};openSpell(writtenText.slice(start,end));
+  $('spellQ').textContent='Change \u201C'+writtenText.slice(start,end)+'\u201D';
+  $('spellType').value=writtenText.slice(start,end);spell.letters=$('spellType').value.toLowerCase().replace(/[^a-z']/g,'');
+  $('spellHint').textContent=listening?'Say the new letters, then "done". Or type and press Enter. "skip" leaves it as it is.':'Type the new spelling and press Enter, or Skip to leave it.';
+  return true;
+}
+function editWord(w){
+  const re=new RegExp("(^|[^A-Za-z'])("+w.replace(/[^A-Za-z']/g,'')+")(?![A-Za-z'])","gi");let m,last=null;
+  while((m=re.exec(writtenText)))last=m;
+  if(!last)return false;const st=last.index+last[1].length;return editAt(st,st+last[2].length);
+}
+function resetRound(){demoPage=false;
+  stopDemo();closeSpell();
+  writer.clear();writer.paused=false;
+  zone='green';wasWarned=false;
+  writtenText='';written.textContent='';written.append(pen);
+  wordsWritten=0;maxBehind=0;greenMs=0;totalMs=0;spokenLog=[];heardWords=0;activeMs=0;doneAt=[];$('sSpeak').textContent='0';
+  $('pacehint').hidden=true;
+  stopSpeaking();
+  update();$('msg').textContent='Ready when you are';$('submsg').textContent='Press Start speaking, and watch the writer catch up.';
+}
+$('clear').addEventListener('click',()=>clearPage());
+
+$('send').addEventListener('click',()=>{const t=$('typed').value;$('typed').value='';if(!clean(t))return;spell.demo=false;if(writer.paused)writer.paused=false;addSpeech(t)});
+
+// ---- fast example ----
+const DEMO=['The water cycle has four main stages comma','evaporation comma condensation comma precipitation and collection full stop','When the sun heats the sea comma water turns into vapour and rises into the air full stop','High up comma the vapour cools and forms clouds full stop','When the clouds get heavy comma the water falls back as rain full stop'];
+let demoT=[];
+function demoRunning(){return demoT.length>0}
+function stopDemo(){demoT.forEach(clearTimeout);demoT=[];$('demo').textContent='Play a fast example'}
+$('demo').addEventListener('click',()=>{
+  if(demoRunning()){stopDemo();if($('stopwrite').checked)pauseWriter();return}
+  if(cur.a){closeAnswer();nbStatus('Switched to the practice page for the example, so it does not go into a page.')}
+  resetRound();demoPage=true;
+  const sp=$('spoken').checked;
+  $('demo').textContent='Stop example';
+  DEMO.forEach((s,i)=>demoT.push(setTimeout(()=>{
+    const txt=sp?s:s.replace(/ full stop/g,'.').replace(/ comma/g,',');
+    spell.demo=true;addSpeech(txt);$('heard').textContent='Heard: '+txt;
+    if(i===DEMO.length-1){demoT=[];$('demo').textContent='Play a fast example'}
+  },i*3500)));
+});
+
+// ---- speech input: Claude dictation inside claude.ai, browser speech when opened as a file ----
+let restarts=[],lastPartialAt=0,recActive=false,lastRecEvent=0,listening=false,dict=null,rec=null,dlCap=null,micOK=false,micStarting=false;
+let heardHandler=null,partialHandler=null;   // set while calibration is listening
+const mic=$('mic');
+function setMic(on){listening=on;micStarting=false;mic.textContent=on?'Stop':'Start speaking';mic.classList.toggle('on',on);update()}
+function micMsg(t,bad,offerCopy){const m=$('micnote');m.textContent=t;m.classList.toggle('bad',!!bad);$('micfix').hidden=!(offerCopy&&dlCap);
+  $('micalert').hidden=!bad;$('micalertTxt').textContent=micOK?'The microphone stopped.':'Speaking isn\'t available here.'}
+function micReady(t){micOK=true;mic.disabled=false;micMsg(t)}
+function onUserStop(){if($('stopwrite').checked)pauseWriter()}
+function onUserStart(){if(writer.paused)resumeWriter()}
+// words the speech service has shown but not yet settled. If it goes quiet, restarts or stops before
+// settling them, they are written anyway, and the settled text later skips what was already written.
+// The writer starts on words as they are heard, like a real scribe, not only when the speech service
+// settles a phrase. Every heard word but the last is taken as settled; the last one once it has stayed
+// the same for 0.4 s. Words that begin a spoken command ("full", "open", "point"...) wait for the rest.
+// When the settled phrase comes, only new words are added, and a word the service changed is corrected
+// if the writer has not written it yet.
+const pend={text:'',words:[],done:0,echo:false};let pendT=null;
+const HOLD_LAST=/^(dot|scratch|new|next|full|question|exclamation|open|opening|close|closed|closing|semi|single|double|inverted|quotation|end|left|right|start|begin|point|number|bullet|section|round|un|period|apostrophe|hyphen|quote)$/i;
+const plainW=w=>w.toLowerCase().replace(/(\d)\.(\d)/g,'$1\uE0FE$2').replace(/[^a-z0-9'\uE0FE]/g,'');
+function toks(t){return t.trim().split(/\s+/).filter(Boolean)}
+function fixQueued(oldW,newW){   // correct a word the writer has not written yet
+  const a=plainW(oldW).replace(/\uE0FE/g,'.'),b=newW.replace(/[^A-Za-z0-9'.]/g,'').replace(/\.+$/,'');
+  if(!a||!b||!/^[a-z0-9'.]+$/.test(a))return;
+  if(/\d/.test(a+b)){   // a number: fix it on the page too, if it was written in the last few words
+    const tail=writtenText.slice(-60),re2=new RegExp("(^|[^A-Za-z0-9'.])("+a.replace(/\./g,'\\.')+")(?![A-Za-z0-9'])");
+    const m2=tail.match(re2);
+    if(m2&&!new RegExp("(^|[^A-Za-z0-9'.])"+a.replace(/\./g,'\\.')+"(?![A-Za-z0-9'])").test(writer.queue)){const at=writtenText.length-tail.length+m2.index+m2[1].length;setWritten(writtenText.slice(0,at)+b+writtenText.slice(at+a.length));return}
+  }
+  const q=writer.queue,re=new RegExp("(^|[^A-Za-z0-9'])("+a.replace(/\./g,'\\.')+")(?![A-Za-z0-9'])","gi");
+  let m,last=null;while((m=re.exec(q)))last=m;
+  if(!last)return;   // already written: leave it, like a writer who has moved on
+  const at=last.index+last[1].length,orig=last[2];
+  const word=/^[A-Z]/.test(orig)?b[0].toUpperCase()+b.slice(1):b.toLowerCase();
+  const nq=q.slice(0,at)+word+q.slice(at+orig.length);
+  if(at===0&&/[A-Za-z0-9']$/.test(writtenText))return;   // half written already
+  writer.queue=nq;writer.qf=wordFactors(nq,$('pause').checked);
+}
+function reconcile(w){
+  for(let i=0;i<Math.min(pend.done,w.length);i++)if(plainW(w[i])!==plainW(pend.words[i])){fixQueued(pend.words[i],w[i]);pend.words[i]=w[i]}
+}
+function commitTo(n,w){
+  if(n<=pend.done)return;
+  const chunk=w.slice(pend.done,n);
+  addSpeech(chunk.join(' '),false,pend.done>0);
+  for(let i=pend.done;i<n;i++)pend.words[i]=w[i];
+  pend.done=n;
+}
+function settle(includeLast){
+  clearTimeout(pendT);pendT=null;
+  if(spell.active||heardHandler||!pend.text||pend.echo)return;
+  const w=toks(pend.text);
+  // the writer's own voice coming back through the microphone: wait until it is clear
+  if(performance.now()<muteUntil&&lastSaidText){
+    // skip the writer's own line where it comes back through the microphone, then carry on with the words after it
+    const said=new Set(lastSaidText.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean));
+    let k=pend.done;while(k<w.length&&said.has(plainW(w[k])))k++;
+    if(k-pend.done>=3||(k===w.length&&k-pend.done>=2)){for(let i=pend.done;i<k;i++)pend.words[i]=w[i];pend.done=k}
+    if(pend.done>=w.length)return;
+  }
+  reconcile(w);
+  let n=includeLast?w.length:w.length-1;
+  while(n>pend.done&&HOLD_LAST.test(plainW(w[n-1])))n--;
+  commitTo(n,w);
+}
+function flushPend(all){   // the service stopped or restarted without settling: write what was heard
+  clearTimeout(pendT);pendT=null;
+  if(!spell.active&&!heardHandler&&pend.text&&!pend.echo){const w=toks(pend.text);reconcile(w);commitTo(w.length,w)}
+  if(all)Object.assign(pend,{text:'',words:[],done:0,echo:false});
+}
+function gotFinal(t,early){lastPartialAt=0;
+  clearTimeout(pendT);pendT=null;
+  if(spell.active&&pend.done>0){const w=toks(t);t=w.slice(Math.min(pend.done,w.length)).join(' ');Object.assign(pend,{text:'',words:[],done:0,echo:false});if(!t.trim())return}
+  if(!spell.active&&!heardHandler&&(pend.done>0||pend.echo)){
+    const w=toks(t),echo=pend.echo;reconcile(w);const rest=w.slice(Math.min(pend.done,w.length)),mid=pend.done>0;
+    Object.assign(pend,{text:'',words:[],done:0,echo:false});
+    if(echo||!rest.length){update();return}
+    spell.demo=false;addSpeech(rest.join(' '),false,mid);$('heard').textContent='Heard: '+t;return;
+  }
+  Object.assign(pend,{text:'',words:[],done:0,echo:false});
+  if(!t.trim())return;if(spell.active){spellHeard(t);return}
+  if(performance.now()-spell.endedAt<6000&&!heardHandler){t=spellLeftovers(t);spell.endedAt=-1e9;if(!t.trim())return}
+  if(!heardHandler){spell.demo=false;demoPage=false}if(heardHandler){heardHandler(t);return}addSpeech(t,!early);$('heard').textContent='Heard: '+t}
+function gotPartial(t){lastPartialAt=performance.now();if(!spell.active&&!heardHandler&&!(performance.now()-spell.endedAt<6000)){spell.demo=false;demoPage=false;pend.text=t;settle(false);clearTimeout(pendT);pendT=setTimeout(()=>settle(true),400)}if(spell.active){$('spellHint').textContent='Hearing: '+t;return}if(partialHandler){partialHandler(t);return}$('heard').textContent='Hearing: '+t}
+function speechReady(){return !!(rec||dict)}
+const ALLOW='To allow it, click the lock or microphone sign at the left of the address bar, set Microphone to Allow, then press Start speaking again.';
+const BUSY='The microphone could not start. Another app, like a video call, may be using it. Close that app or end the call, then press Start speaking again.';
+function startFailed(code){
+  micStarting=false;update();
+  if(/not_granted|not-allowed|service-not-allowed|NotAllowed|Permission/i.test(code))micMsg('The microphone is blocked for this page. '+ALLOW,true);
+  else if(/dismissed/.test(code))micMsg('The microphone question was closed. Press Start speaking to be asked again.',true);
+  else if(/audio-capture|NotFound|NotReadable|in.?use/i.test(code))micMsg('No microphone was found, or another app is using it. Check the microphone is plugged in, close video calls, then press Start speaking again.',true);
+  else if(/network/.test(code))micMsg('Speech-to-text needs the internet. Check the connection, then press Start speaking again.',true);
+  else micMsg(BUSY,true);
+}
+let holdStream=null;
+function holdMic(on){
+  if(false&&on&&!holdStream){   // v9.4: off; on a file each microphone request can ask again
+navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(listening)holdStream=st;else st.getTracks().forEach(t=>t.stop())},()=>{})}
+  if(!on&&holdStream){holdStream.getTracks().forEach(t=>t.stop());holdStream=null}
+}
+function startListening(){
+  if(rec){try{rec.start();setMic(true);holdMic(true);restarts=[];return Promise.resolve(true)}catch(e){if(listening)return Promise.resolve(true);startFailed(String(e&&e.name||e));return Promise.resolve(false)}}
+  if(dict){micStarting=true;update();
+    return dict.start().then(()=>{micStarting=false;micMsg('Listening. Press Stop when you have finished.');update();return true},
+      err=>{startFailed(String(err&&(err.code||err.message||err)));return false})}
+  return Promise.resolve(false);
+}
+function stopListening(){
+  holdMic(false);
+  if(rec){setMic(false);try{rec.stop()}catch(_){}}
+  else if(dict){dict.stop().catch(()=>{})}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const inArtifact=!!window.claude;
+const isFile=typeof location!=='undefined'&&location.protocol==='file:';
+const FILE_TIP='Opened as a file, Chrome asks for the microphone each time listening starts, and stops listening after a long pause. Each Restart listening asks once.';
+const NO_LIVE='Live speech isn\'t available in this view. On claude.ai it only works in Chrome or Edge on a computer, or in the Claude desktop app, and only for the Claude account that made this page. You can download the offline copy and open it in Chrome, or type instead in Settings.';
+if(!inArtifact&&SR){
+  micReady(isFile?'Press Start speaking. '+FILE_TIP:'Press Start speaking. Chrome will ask for the microphone the first time. Speech-to-text needs the internet.');
+  rec=new SR();rec.lang='en-IN';rec.continuous=true;rec.interimResults=true;
+  const log=(...a)=>{try{console.info('[scribe]',...a)}catch(_){}};
+  rec.onstart=()=>{recActive=true;lastRecEvent=performance.now();log('listening started');update()};
+  for(const ev of ['onaudiostart','onsoundstart','onspeechstart'])rec[ev]=()=>{lastRecEvent=performance.now()};
+  rec.onresult=e=>{lastRecEvent=performance.now();let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)gotFinal(r[0].transcript);else interim+=r[0].transcript}
+    if(interim)gotPartial(interim)};
+  rec.onend=()=>{
+    recActive=false;try{console.info('[scribe] listening ended')}catch(_){}
+    flushPend(true);
+    if(!listening)return;
+    if(isFile){   // opened as a file, Chrome may ask for the microphone on every start, so don't start again by itself
+      setMic(false);holdMic(false);
+      micMsg('Chrome stopped listening after a pause. Press Restart listening (or Start speaking) to carry on. '+FILE_TIP,true);
+      $('micalert').hidden=false;$('micalertTxt').textContent='Chrome stopped listening. Press Restart listening to carry on.';update();return}
+    // keep listening until Stop: start again, waiting a little longer each time it ends quickly
+    const now=performance.now();restarts=restarts.filter(t=>now-t<20000);restarts.push(now);
+    const wait=restarts.length<=2?0:restarts.length<=5?400:2000;
+    setTimeout(()=>{if(!listening)return;try{rec.start()}catch(_){}},wait);
+  };
+  rec.onerror=e=>{try{console.info('[scribe] listening error:',e.error)}catch(_){}if(e.error==='no-speech'||e.error==='aborted'||e.error==='network')return;   // the end event starts it again
+    setMic(false);holdMic(false);startFailed(e.error)};
+}
+else if(!inArtifact){micMsg('This browser can\'t turn speech into text. Open this file in Chrome or Edge on a computer, or type instead in Settings.',true)}
+if(inArtifact){
+  let answered=false;
+  setTimeout(()=>{if(!answered)micMsg(NO_LIVE,true,true)},8000);
+  window.claude.use('dictation').then(d=>{
+    answered=true;
+    if(!d){micMsg(NO_LIVE,true,true);return}
+    dict=d;micReady('Press Start speaking. Your browser will ask for the microphone the first time.');
+    d.onPartial(({text})=>gotPartial(text));
+    d.onFinal(({text})=>gotFinal(text));
+    d.onState(({state,reason})=>{recActive=state==='listening';lastRecEvent=performance.now();try{console.info('[scribe] dictation',state,reason||'')}catch(_){}if(state!=='listening')flushPend(true);setMic(state==='listening');
+      if(state!=='listening'&&reason==='hidden')micMsg('Listening stopped because the page was hidden. Press Start speaking to carry on.',true)});
+  }).catch(()=>{answered=true;micMsg(NO_LIVE,true,true)});
+  window.claude.use('tts').then(t=>{if(t)vcap=t}).catch(()=>{});
+  window.claude.use('downloads').then(dl=>{
+    if(!dl) return;
+    dlCap=dl;$('dl').hidden=false;$('dl3').hidden=false;$('dlnote').hidden=false;$('nbExport').hidden=false;
+    if($('micnote').classList.contains('bad')&&!micOK)$('micfix').hidden=false;
+  }).catch(()=>{});
+}
+async function saveOffline(){
+  try{const r=await fetch(location.href,{cache:'no-store'});let html=r.ok?await r.text():'<!DOCTYPE html>'+document.documentElement.outerHTML;
+    await dlCap.save({filename:'scribe-pace-trainer.html',data:html});}
+  catch(_){$('dlnote').textContent='The download didn\'t go through. Try again.'}
+}
+$('dl').addEventListener('click',saveOffline);
+$('dl3').addEventListener('click',saveOffline);
+$('dl2').addEventListener('click',saveOffline);
+mic.addEventListener('click',()=>{
+  if(listening){stopListening();onUserStop();micMsg('Stopped. Press Start speaking to carry on.');return}
+  onUserStart();startListening();
+});
+
+// ---- settings drawer and first-time hint ----
+function openSettings(section){
+  $('settings').hidden=false;$('scrim').hidden=false;$('openSet').setAttribute('aria-expanded','true');
+  if(section){$(section).open=true;$(section).scrollIntoView&&$(section).scrollIntoView({block:'start'})}
+  $('closeSet').focus();
+}
+function closeSettings(){$('settings').hidden=true;$('scrim').hidden=true;$('openSet').setAttribute('aria-expanded','false');$('openSet').focus()}
+// ---- help panel ----
+let helpFrom=null;
+function openHelp(){helpFrom=document.activeElement;$('help').hidden=false;$('helpClose').focus()}
+function closeHelp(){$('help').hidden=true;if(helpFrom&&helpFrom.focus)helpFrom.focus()}
+$('helpBtn').addEventListener('click',openHelp);
+$('nbPdf').addEventListener('click',()=>{const S=subj(),C=sect();if(S&&C)exportPdf(S,C)});
+$('openHelp2').addEventListener('click',()=>{closeSettings();openHelp()});
+const STALL_MS=12000;   // no sound, speech or result for this long: the speech service may have stopped without saying so
+setInterval(()=>{
+  if(!listening||micStarting||isFile)return;   // a file never restarts by itself (see the end event)
+  const dead=(!recActive&&performance.now()-lastRecEvent>2500)||(recActive&&rec&&performance.now()-lastRecEvent>STALL_MS);
+  if(!dead)return;
+  if(rec){try{console.info('[scribe] not listening; starting again')}catch(_){}lastRecEvent=performance.now();if(recActive){try{rec.abort()}catch(_){}}else{try{rec.start()}catch(_){}}}
+  else{$('micalert').hidden=false;$('micalertTxt').textContent=recActive?'Nothing heard for a while. If you are speaking, press Restart listening.':'Not listening. Press Restart listening.'}
+},2000);
+// one click to get listening back: stop whatever is left, then start again
+$('micRestart').addEventListener('click',()=>{
+  $('micalert').hidden=true;onUserStart();
+  if(rec){try{rec.abort()}catch(_){}listening=false;micStarting=false;setTimeout(()=>startListening(),300)}
+  else{if(dict&&listening){dict.stop().catch(()=>{})}startListening()}
+});
+$('helpClose').addEventListener('click',closeHelp);
+$('help').addEventListener('click',e=>{if(e.target===$('help'))closeHelp()});
+$('openSet').addEventListener('click',()=>$('settings').hidden?openSettings():closeSettings());
+$('closeSet').addEventListener('click',closeSettings);
+$('scrim').addEventListener('click',closeSettings);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('help').hidden){closeHelp();return}if(!$('examBox').hidden){examToggle(false);return}if(!$('settings').hidden)closeSettings()});
+$('micwhy').addEventListener('click',()=>openSettings('dNow'));
+
+// ---- spelling: the writer stops at a word it may not know and asks for its spelling ----
+const spell={active:false,word:'',letters:'',skipNext:false,demo:false,endedAt:-1e9};   // demo: the fast example never asks
+function customWords(){return new Set($('spellList').value.toLowerCase().split(/[,\n]+/).map(x=>x.trim().replace(/[^a-z]/g,'')).filter(Boolean))}
+function holdForSpelling(){
+  if(spell.active)return true;
+  const q=writer.queue,m=q.match(/^[A-Za-z']+/);
+  if(!m||/[A-Za-z']$/.test(writtenText))return false;   // only at the start of a word
+  if(spell.skipNext){spell.skipNext=false;return false}
+  if(spell.demo)return false;
+  if(!isHardWord(m[0],$('spellMode').value,writer.wpm,customWords()))return false;
+  const known=spelledMap()[m[0].toLowerCase()];
+  if(known){   // spelled before: no stop, but the next three times the writer is still slower on it (2x, 1.5x, 1.25x)
+    putSpelling(m[0],known.s,[2,1.5,1.25][known.n]||1);if(known.n<3){known.n++;saveBook()}
+    return false}
+  openSpell(m[0]);return true;
+}
+const SPELL_WAIT=8000;
+function spellPause(){if(!spell.active||!spell.letters)return;if(performance.now()-lastPartialAt<1200){spell.commitT=setTimeout(spellPause,600);return}finishSpell(spell.letters)}
+// no spelling started in time: write the word as heard, so the writer never waits without end
+function spellTimeout(){if(!spell.active)return;if(spell.letters){spell.timer=setTimeout(spellTimeout,SPELL_WAIT);return}finishSpell(null)}
+function openSpell(word){
+  spell.active=true;spell.word=word;spell.letters='';
+  const before=(writtenText.match(/[A-Za-z0-9']+/g)||[]).slice(-3).join(' ');
+  $('spellQ').textContent='Heard: \u201C'+word.toLowerCase()+'\u201D';   // shown, since the writer does not speak while the mic is on
+
+  $('spellLetters').textContent='\u00a0';$('spellType').value='';
+  $('spellHint').textContent=listening?'Say the letters, then "done". "start again" clears them; "skip" writes it as heard. The writer waits until then.':'Type the letters and press Enter, or press Skip. The writer waits until then.';
+  $('spell').hidden=false;placeSpell();
+  say('How do you spell '+word.toLowerCase()+'?');   // a real writer asks out loud; the word is not shown on screen
+  update();
+}
+function showLetters(){$('spellLetters').textContent=spell.letters?spell.letters.toUpperCase().split('').join(' '):'\u00a0';if($('spellType').value.toLowerCase().replace(/[^a-z]/g,'')!==spell.letters)$('spellType').value=spell.letters}
+// keep the box at the writer's cursor, inside the page
+function placeSpell(){
+  const b=$('spell'),sh=$('sheet');if(b.parentNode!==sh)sh.append(b);
+  const x=pen.offsetLeft||64,y=(pen.offsetTop||0)+(pen.offsetHeight||28)+8;
+  const maxX=Math.max(8,(sh.clientWidth||400)-(b.offsetWidth||300)-8);
+  b.style.left=Math.max(8,Math.min(x,maxX))+'px';b.style.top=y+'px';
+  if(b.scrollIntoView)try{b.scrollIntoView({block:'nearest'})}catch(_){}
+}
+function splitDone(t){const m=t.match(/^(.*?\b(?:done|finished|that'?s it|that is it)\b[.,!]?)\s*(.*)$/i);return m?[m[1],m[2],true]:[t,'',false]}
+// right after a spelling, the speech service may still send the letters said, or "done";
+// drop those, but keep any real words that follow them
+function spellLeftovers(t){
+  const [head,rest,hit]=splitDone(t);
+  if(hit){const r=parseLetters(head);return r.ignored.length<=1?rest:t}
+  const tok=t.trim().split(/\s+/);let i=0;
+  while(i<tok.length&&LETTER_NAMES[tok[i].toLowerCase().replace(/[^a-z]/g,'')]!==undefined&&tok[i].replace(/[^a-z]/gi,'').length<=2)i++;
+  return i>=2?tok.slice(i).join(' '):t;
+}
+function spellHeard(t){
+  if(performance.now()<muteUntil)return;   // don't hear the writer's own question as letters
+  const [head,rest]=splitDone(t);if(rest){spellHeard(head);if(!spell.active&&rest.trim())gotFinal(rest,true);return}   // said before the writer spoke, so not its own voice
+  const r=parseLetters(t,spell.word.toLowerCase(),spell.letters);
+  if(r.cmd==='again'){spell.letters='';showLetters();$('spellHint').textContent='Letters cleared. Say them again, then "done".';return}
+  spell.letters+=r.letters;showLetters();
+  $('spellHint').textContent=r.ignored.length?'Heard "'+r.ignored.join(' ')+'", which isn\'t a letter, so it was left out. Say one letter at a time, then "done".':'Say the next letter, then "done" (or press Done).';
+  if(r.cmd==='skip'){finishSpell(null);return}
+  if(r.cmd==='done'||spell.letters.toLowerCase()===spell.word.toLowerCase()){finishSpell(spell.letters);return}
+}
+function closeSpell(){clearTimeout(spell.timer);clearTimeout(spell.commitT);spell.edit=null;spell.active=false;spell.demo=false;spell.word='';spell.letters='';$('spell').hidden=true}
+function spelledMap(){const m=book.settings.spelled;return m&&typeof m==='object'?m:{}}
+// write the word at the head of the queue the way it was spelled, in exactly one word's time
+function putSpelling(word,letters,slow){
+  const q=writer.queue;let w=letters.toLowerCase();if(/^[A-Z]/.test(word))w=w[0].toUpperCase()+w.slice(1);
+  const nq=w+q.slice(word.length);
+  let end=w.length;while(end<nq.length&&!/[A-Za-z0-9']/.test(nq[end]))end++;
+  let tw=0;for(let k=0;k<end;k++)tw+=charWeight(nq[k],$('pause').checked);
+  writer.queue=nq;writer.qf=new Array(end).fill((slow||1)/tw).concat(writer.qf.slice(word.length+(end-w.length)));
+  return w;
+}
+function renderSpelled(){
+  const ul=$('spelledList');if(!ul)return;try{hardNote()}catch(_){}ul.innerHTML='';
+  const e=Object.entries(spelledMap());
+  $('spelledClear').hidden=!e.length;
+  if(!e.length){const li=document.createElement('li');li.className='empty';li.textContent='None yet. When a word is spelled, it is remembered here and written straight away next time.';ul.append(li);return}
+  for(const [k,o] of e){const v=o.s;const li=document.createElement('li');const t=document.createElement('span');t.textContent=(k===v?k:k+' \u2192 '+v)+(o.n<3?' (still a little slower, '+(3-o.n)+' more time'+(3-o.n===1?'':'s')+')':'');
+    const b=document.createElement('button');b.type='button';b.textContent='Remove';b.addEventListener('click',()=>{const m=spelledMap();delete m[k];book.settings.spelled=m;saveBook();renderSpelled()});
+    li.append(t,b);ul.append(li)}
+}
+function finishSpell(letters){
+  if(!spell.active)return;
+  if(spell.edit){   // a correction of a word already written
+    const {start,end}=spell.edit,old=writtenText.slice(start,end);spell.edit=null;
+    if(letters&&letters.length&&letters.toLowerCase()!==old.toLowerCase()){
+      let w=letters.toLowerCase();if(/^[A-Z]/.test(old))w=w[0].toUpperCase()+w.slice(1);
+      setWritten(writtenText.slice(0,start)+w+writtenText.slice(end));
+      const m=spelledMap();for(const k in m)if(m[k].s===old.toLowerCase())m[k].s=w.toLowerCase();book.settings.spelled=m;saveBook();renderSpelled();
+    }
+    closeSpell();writer.kick();update();return;
+  }
+  const word=spell.word,q=writer.queue;
+  let say2='';
+  if(letters&&letters.length){
+    const w=putSpelling(word,letters);
+    say2=w.toLowerCase()===word.toLowerCase()?'Well spelled!':'';
+    const key=word.toLowerCase().replace(/[^a-z']/g,''),sp=letters.toLowerCase().replace(/[^a-z']/g,'');
+    if(key&&sp){const m=spelledMap();m[key]={s:sp,n:0};book.settings.spelled=m;saveBook();renderSpelled()}
+  }
+  spell.skipNext=true;spell.endedAt=performance.now();closeSpell();
+  if(say2)say(say2);
+  writer.kick();update();
+}
+$('spellDone').addEventListener('click',()=>finishSpell(spell.letters));
+written.addEventListener('click',e=>{
+  if(spell.active)return;
+  let node=null,off=0;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r){node=r.startContainer;off=r.startOffset}}
+  else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(e.clientX,e.clientY);if(r){node=r.offsetNode;off=r.offset}}
+  if(!node||node.nodeType!==3||!written.contains(node))return;
+  let pos=0;for(const n of written.childNodes){if(n===node){pos+=off;break}if(n.nodeType===3)pos+=n.textContent.length}
+  const isW=ch=>/[A-Za-z0-9\u2019']/.test(ch||'');let a=pos,b=pos;
+  while(a>0&&isW(writtenText[a-1]))a--;while(b<writtenText.length&&isW(writtenText[b]))b++;
+  if(b>a)editAt(a,b);
+});
+$('spelledClear').addEventListener('click',()=>{book.settings.spelled={};saveBook();renderSpelled()});
+$('spellAgain').addEventListener('click',()=>{
+  spell.letters='';$('spellType').value='';showLetters();
+  $('spellHint').textContent=listening?'Cleared. Say the letters again, one at a time, then "done".':'Cleared. Type the letters again, then press Enter.';
+  if(!listening)$('spellType').focus();
+  if(listening&&rec&&!recActive){try{rec.start()}catch(_){}}   // make sure it is listening for the letters
+  update();
+});
+$('spellSkip').addEventListener('click',()=>finishSpell(null));
+$('spellType').addEventListener('input',e=>{spell.letters=e.target.value.toLowerCase().replace(/[^a-z]/g,'');showLetters()});
+$('spellType').addEventListener('keydown',e=>{if(e.key==='Enter')finishSpell(spell.letters)});
+$('showRate').addEventListener('change',()=>update());
+$('spellList').addEventListener('change',()=>{book.settings.spellList=$('spellList').value.slice(0,4000);saveBook()});
+$('spellMode').addEventListener('change',()=>{book.settings.spellMode=$('spellMode').value;saveBook();hardNote()});
+function hardNote(){
+  const v=writer.wpm,m=$('spellMode').value,n=Object.keys(spelledMap()).length;
+  const known=n?' '+plural(n,'word')+' already spelled '+(n===1?'is':'are')+' not asked again.':'';
+  $('hardNote').textContent=m==='off'?'The writer never asks.':m==='list'?'The writer asks only about the words in your list.'+known:
+    'At '+v+' words a minute the writer asks about words of '+minHardLen(v)+' or more letters (not everyday ones like "because")'+(v<=35?', subject words like "photosynthesis"':'')+', and the words in your list.'+known;
+}
+
+// ---- spoken coach: warm, varied, never nagging ----
+let muteUntil=0,lastSaid=0,zone='green',wasWarned=false,lastLine={};
+const LINES={
+  warn:["Hmm, a little slower, please. I'm still writing.","Easy there. Give me a second to catch up.","You're doing great. Just slow down a tiny bit for me.","Nice answer! Let me finish this bit first.","Ooh, lots of ideas. A bit slower, so I can get them all down."],
+  stop:["Hold on, hold on. Wait for me to finish this line.","Okay, pause there. My hand needs to catch up.","Let's take a breath. I'll tell you when I'm ready.","Whoa, too fast for me! Wait a moment, please."],
+  back:["There we go. Carry on.","All caught up. Go ahead.","Perfect, I'm ready for the next part.","That pace is just right. Keep it like that."]
+};
+function pick(k){const a=LINES[k];let i;do{i=Math.floor(Math.random()*a.length)}while(a.length>1&&i===lastLine[k]);lastLine[k]=i;return a[i]}
+let voice=null;
+function chooseVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/en-IN/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang)&&/female|natural|google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
+if('speechSynthesis' in window){chooseVoice();speechSynthesis.onvoiceschanged=chooseVoice}
+// one way to speak for the coach and the writer test: Claude's voice inside claude.ai, the browser's voice in the offline copy
+let vcap=null,voiceOK=null;
+function speakOnce(text,rate){
+  if(vcap)return vcap.speak(text,{rate:rate||1}).then(()=>true,e=>e&&e.code==='busy'?'busy':(e&&/stop/.test(String(e.code||e))?'stopped':false));
+  if(!('speechSynthesis' in window))return Promise.resolve(false);
+  return new Promise(res=>{
+    let started=false,done=false;const fin=r=>{if(!done){done=true;res(r)}};
+    try{
+      const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=rate||0.95;
+      u.onstart=()=>{started=true};u.onend=()=>fin(true);
+      u.onerror=e=>fin(/interrupted|canceled/.test(e&&e.error)?'stopped':false);
+      speechSynthesis.cancel();speechSynthesis.speak(u);
+      setTimeout(()=>{if(!started&&!done){try{speechSynthesis.cancel()}catch(_){}fin(false)}},4000);   // nothing started: no voice here
+    }catch(_){fin(false)}
+  });
+}
+function stopSpeaking(){if(vcap){try{vcap.stop()}catch(_){}}if('speechSynthesis' in window){try{speechSynthesis.cancel()}catch(_){}}}
+function voiceFailed(){
+  voiceOK=false;
+  $('voicenote').hidden=false;
+  $('voicenote').textContent='No voice is playing here, so the writer\'s questions and reminders show on screen only. If you are on a voice call, it may be holding the sound; end the call and try again.';
+}
+function say(text){
+  lastSaidText=text;
+  $('heard').textContent='Writer says: '+text;
+  if(!$('talk').checked||listening||micStarting) return;   // never while the microphone is on
+  muteUntil=performance.now()+text.length*85+900;
+  speakOnce(text,0.95).then(r=>{muteUntil=performance.now()+500;if(r===true)voiceOK=true;else if(r===false)voiceFailed()});
+}
+function coachCheck(){
+  if(writer.paused||spell.active) return;   // no reminders while the writer is paused or waiting for a spelling
+  const b=pendingWords(),now=performance.now();
+  const z=b>10?'stop':b>5?'warn':'green';
+  if(z===zone) return;
+  const worse=(zone==='green'&&z!=='green')||(zone==='warn'&&z==='stop');
+  zone=z;
+  if(worse&&now-lastSaid>12000){say(pick(z));lastSaid=now;wasWarned=true}
+  else if(z==='green'&&wasWarned&&b<=2&&now-lastSaid>4000){say(pick('back'));lastSaid=now;wasWarned=false}
+}
+setInterval(coachCheck,700);
+
+// ---- calibration: a speaking sample, then a writer speed test, then set the speed ----
+// Nothing is saved. The voice sample lives in memory only and is thrown away on Start over or when the page closes.
+const PASSAGE='Plants make their own food in their leaves. This is called photosynthesis. The leaves take in carbon dioxide from the air through tiny holes. The roots take up water from the soil. Sunlight gives the plant the energy it needs. Using this energy, the plant turns water and carbon dioxide into sugar. The plant gives out oxygen, which we breathe. Some of the sugar is used at once, and the rest is stored as starch. That is why green plants are so important for all living things on Earth.';
+const SAMPLE_MS=30000;
+const cal={transcript:'',speakMs:0,speakWords:0,speakWpm:null,pauses:null,speechUsed:false,url:null,testMs:0,writerWpm:null};
+let rec2=null;   // voice recording in memory
+const calIds=['cIntro','cDone','cS1','cS2','cS3'];
+function showCal(which){for(const id of calIds)$(id).hidden=id!==which;$('calib').classList.toggle('done',which==='cDone')}
+function forgetSample(){if(cal.url){try{URL.revokeObjectURL(cal.url)}catch(_){}}Object.assign(cal,{transcript:'',speakMs:0,speakWords:0,speakWpm:null,pauses:null,speechUsed:false,url:null,testMs:0,writerWpm:null})}
+function startCal(){stopTest();abortSample();forgetSample();
+  for(const id of ['s1Clock','s1Res','s1Manual','s1Next','s1Redo'])$(id).hidden=true;
+  $('s1Live').textContent='';$('s1Words').value='';$('s1Go').textContent='Start 30-second sample';$('s1Go').hidden=false;
+  showCal('cS1');}
+$('cStart').addEventListener('click',startCal);
+$('cAgain').addEventListener('click',startCal);
+$('s3Redo').addEventListener('click',startCal);
+$('cSkip').addEventListener('click',()=>{$('cDoneTxt').textContent='Using the class presets. You can calibrate any time.';showCal('cDone')});
+
+// recording (only where the browser allows it; used to play the speaker's own voice to the writer and to count pauses)
+async function startRecording(){
+  try{
+    if(typeof navigator==='undefined'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return false;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const r={stream,chunks:[],levels:[],mr:new window.MediaRecorder(stream),ac:null,iv:null};
+    r.mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
+    r.mr.start();
+    try{const AC=window.AudioContext||window.webkitAudioContext;r.ac=new AC();const an=r.ac.createAnalyser();an.fftSize=1024;r.ac.createMediaStreamSource(stream).connect(an);
+      const buf=new Float32Array(an.fftSize);
+      r.iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;r.levels.push(Math.sqrt(q/buf.length))},100);}catch(_){}
+    rec2=r;return true;
+  }catch(_){return false}
+}
+function stopRecording(){
+  const r=rec2;rec2=null;if(!r)return Promise.resolve(null);
+  clearInterval(r.iv);try{r.ac&&r.ac.close()}catch(_){}
+  return new Promise(res=>{
+    const done=()=>{r.stream.getTracks().forEach(t=>t.stop());res({blob:r.chunks.length?new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'}):null,levels:r.levels})};
+    if(r.mr.state==='inactive'){done();return}
+    r.mr.onstop=done;try{r.mr.stop()}catch(_){done()}
+  });
+}
+
+let s1Iv=null,s1Start=0,s1Partial='',s1Running=false;
+function s1Show(){const w=countWords(clean(cal.transcript+' '+s1Partial));$('s1Live').textContent=w?w+' words heard so far':'Listening...'}
+async function startSample(){
+  if(listening){stopListening();onUserStop()}
+  cal.transcript='';s1Partial='';
+  heardHandler=t=>{cal.transcript+=(cal.transcript?' ':'')+t;s1Partial='';s1Show()};
+  partialHandler=t=>{s1Partial=t;s1Show()};
+  const lp=speechReady()?startListening():Promise.resolve(false);   // dictation must start straight from the click
+  const recOK=await startRecording();
+  cal.speechUsed=await lp;
+  if(!cal.speechUsed){heardHandler=partialHandler=null}
+  if(!cal.speechUsed&&!recOK){
+    $('s1Live').textContent='Speech and recording are not available here. Time the speaker for 30 seconds yourself and count the words.';
+    $('s1Manual').hidden=false;$('s1Next').hidden=false;cal.speakMs=SAMPLE_MS;return;
+  }
+  s1Running=true;mic.disabled=true;s1Start=performance.now();
+  $('s1Go').textContent='Stop sample';$('s1Clock').hidden=false;$('s1Res').hidden=true;
+  if(!cal.speechUsed)$('s1Live').textContent='Recording. Speech-to-text is not available here, so you will count the words after.';
+  s1Iv=setInterval(()=>{const left=SAMPLE_MS-(performance.now()-s1Start);$('s1Clock').textContent=mmss(left);if(left<=0)finishSample()},250);
+  $('s1Clock').textContent=mmss(SAMPLE_MS);
+}
+function abortSample(){if(!s1Running)return;s1Running=false;clearInterval(s1Iv);mic.disabled=!micOK;if(listening)stopListening();heardHandler=partialHandler=null;stopRecording()}
+async function finishSample(){
+  if(!s1Running)return;s1Running=false;clearInterval(s1Iv);
+  cal.speakMs=performance.now()-s1Start;
+  if(cal.speechUsed)stopListening();
+  const r=await stopRecording();
+  if(cal.speechUsed)await new Promise(res=>setTimeout(res,1200));   // last words can arrive just after Stop
+  heardHandler=partialHandler=null;mic.disabled=!micOK;
+  if(r&&r.blob)cal.url=URL.createObjectURL(r.blob);
+  cal.pauses=r?pauseStats(r.levels,100):null;
+  $('s1Go').hidden=true;$('s1Clock').hidden=true;$('s1Next').hidden=false;$('s1Redo').hidden=false;
+  if(cal.speechUsed){cal.speakWords=countWords(clean(cal.transcript));cal.speakWpm=wpmFrom(cal.speakWords,cal.speakMs)}
+  else $('s1Manual').hidden=false;
+  s1Result();
+}
+function s1Result(){
+  const parts=[];
+  if(cal.speakWpm)parts.push('Said '+cal.speakWords+' words in '+mmss(cal.speakMs)+', about '+cal.speakWpm+' words a minute.');
+  if(cal.pauses)parts.push('Paused for a second or more '+cal.pauses.pauses+' time'+(cal.pauses.pauses==1?'':'s')+', and was speaking about '+cal.pauses.talkShare+'% of the time.');
+  if(!cal.speechUsed&&!cal.speakWpm)parts.push('Count the words said and type the number below.');
+  $('s1Res').textContent=parts.join(' ');$('s1Res').hidden=!parts.length;
+}
+$('s1Go').addEventListener('click',()=>{s1Running?finishSample():startSample()});
+$('s1Redo').addEventListener('click',startCal);
+$('s1Words').addEventListener('input',e=>{cal.speakWords=+e.target.value;cal.speakWpm=wpmFrom(cal.speakWords,cal.speakMs||SAMPLE_MS);s1Result()});
+$('s1Skip').addEventListener('click',()=>{abortSample();goTest()});
+$('s1Next').addEventListener('click',goTest);
+
+// writer speed test
+let s2Iv=null,s2Start=0,s2Running=false,s2Held=false,audio=null;
+const tts={chunks:[],i:0,on:false,turn:0};
+const canSay=()=>!!vcap||'speechSynthesis' in window;
+function goTest(){
+  const src=$('s2Src');src.innerHTML='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;src.append(o)};
+  if(cal.url)add('rec','The voice sample itself (the recording)');
+  if(canSay()&&voiceOK!==false&&cal.transcript.trim())add('his','The sample words, read out by the computer voice');
+  if(canSay()&&voiceOK!==false)add('passage','A set passage, read out by the computer voice');
+  add('copy','Copy a set passage from the screen for one minute');
+  src.selectedIndex=0;s2Reset();showCal('cS2');
+}
+function s2Reset(){s2Running=false;s2Held=false;for(const id of ['s2Hold','s2Done','s2Clock','s2Text','s2Count'])$(id).hidden=true;$('s2Go').hidden=false;$('s2Words').value='';$('s2Hold').textContent='Pause'}
+function ttsNext(){
+  if(!tts.on)return;
+  if(tts.i>=tts.chunks.length){tts.on=false;playbackEnded();return}
+  const turn=++tts.turn;
+  speakOnce(tts.chunks[tts.i],0.9).then(r=>{
+    if(!tts.on||turn!==tts.turn)return;   // paused or stopped meanwhile
+    if(r===true){voiceOK=true;tts.i++;ttsNext();return}
+    noVoiceInTest();
+  });
+}
+function ttsStop(){tts.on=false;tts.turn++;stopSpeaking()}
+function noVoiceInTest(){   // no sound: offer the copy test instead of leaving the writer waiting
+  voiceFailed();stopTest();s2Reset();
+  const src=$('s2Src');src.value='copy';
+  $('s2Text').hidden=false;$('s2Text').textContent='No voice played, so the writer heard nothing. If a voice call is on, it may be holding the sound. "Copy a set passage from the screen for one minute" is now chosen: press Start to use it.';
+}
+function playbackEnded(){if(!s2Running)return;$('s2Text').hidden=false;$('s2Text').textContent='That was the last word. Press Writer finished once the writer has caught up.';$('s2Hold').hidden=true}
+function stopTest(){clearInterval(s2Iv);s2Running=false;ttsStop();if(audio){try{audio.pause()}catch(_){}audio=null}}
+$('s2Go').addEventListener('click',()=>{
+  const v=$('s2Src').value;
+  s2Running=true;s2Held=false;s2Start=performance.now();
+  $('s2Go').hidden=true;$('s2Done').hidden=false;$('s2Clock').hidden=false;$('s2Count').hidden=true;
+  $('s2Hold').hidden=v==='copy';
+  if(v==='copy'){$('s2Text').hidden=false;$('s2Text').textContent=PASSAGE}else $('s2Text').hidden=true;
+  if(v==='rec'){audio=new Audio(cal.url);audio.onended=playbackEnded;audio.play().catch(()=>{})}
+  if(v==='his'||v==='passage'){tts.chunks=chunkText(v==='his'?cal.transcript:PASSAGE);tts.i=0;tts.on=true;ttsNext()}
+  s2Iv=setInterval(()=>{const t=performance.now()-s2Start;
+    if(v==='copy'){$('s2Clock').textContent=mmss(60000-t)+' left';if(t>=60000)s2Finish()}
+    else $('s2Clock').textContent=mmss(t)},250);
+  $('s2Clock').textContent=v==='copy'?'1:00 left':'0:00';
+});
+$('s2Hold').addEventListener('click',()=>{
+  if(!s2Running)return;
+  s2Held=!s2Held;$('s2Hold').textContent=s2Held?'Play':'Pause';
+  if(audio){s2Held?audio.pause():audio.play().catch(()=>{})}
+  else if(s2Held)ttsStop();
+  else if(tts.i<tts.chunks.length){tts.on=true;ttsNext()}   // repeats the piece that was cut off
+});
+function s2Finish(){
+  if(!s2Running)return;
+  cal.testMs=performance.now()-s2Start;stopTest();
+  $('s2Hold').hidden=true;$('s2Done').hidden=true;$('s2Count').hidden=false;
+  $('s2Clock').textContent='Writing time: '+mmss(cal.testMs);
+  $('s2Words').focus();
+}
+$('s2Done').addEventListener('click',s2Finish);
+$('s2Calc').addEventListener('click',()=>{
+  const w=wpmFrom($('s2Words').value,cal.testMs);
+  if(!w){$('s2Clock').textContent='Type how many words the writer wrote, then press Work out speed.';return}
+  cal.writerWpm=w;goSet();
+});
+$('s2Back').addEventListener('click',()=>{stopTest();s2Reset();showCal('cS1')});
+$('s2Skip').addEventListener('click',()=>{stopTest();cal.writerWpm=null;goSet()});
+
+function goSet(){
+  const parts=[];
+  if(cal.writerWpm)parts.push('Your writer wrote about '+cal.writerWpm+' words a minute.');
+  if(cal.speakWpm)parts.push('Speaking speed is about '+cal.speakWpm+' words a minute.');
+  if(cal.writerWpm&&cal.speakWpm){
+    const r=Math.round(cal.writerWpm/cal.speakWpm*100);
+    parts.push(r<100?'So the speaker needs to slow down to about '+r+'% of the natural pace, or pause more, for the writer to keep up.':'The writer can keep up with the natural pace.');
+  }
+  if(!parts.length)parts.push('Type the writer speed you want to use.');
+  $('s3Sum').textContent=parts.join(' ');
+  $('s3Wpm').value=Math.min(MAXW,Math.max(MINW,cal.writerWpm||writer.wpm));
+  showCal('cS3');
+}
+$('s3Use').addEventListener('click',()=>{
+  const v=Math.round(+$('s3Wpm').value);if(!(v>=MINW&&v<=MAXW)){$('s3Sum').textContent='Choose a speed from '+MINW+' to '+MAXW+' words a minute.';return}
+  setWpm(v,true);
+  book.settings.wpm=v;book.settings.calDate=Date.now();saveBook();
+  $('cDoneTxt').textContent='Writer set to '+v+' words a minute'+(cal.writerWpm?' from your writer test':'')+(cal.speakWpm?'. Speaking speed was about '+cal.speakWpm+' words a minute in the sample':'')+'. You can change the speed below or calibrate again.';
+  showCal('cDone');
+});
+
+// ---- notebooks: subjects, sections and answers, kept in this browser only ----
+const NB_KEY='scribe-trainer-notebooks-v1';
+let store=null;
+try{const k='scribe-trainer-test';localStorage.setItem(k,'1');localStorage.removeItem(k);store=localStorage}catch(_){store=null}
+function freshBook(){return {app:'scribe-pace-trainer',v:1,subjects:['Science','Social Studies','Civics','Arts'].map(n=>({id:newId(),name:n,sections:[{id:newId(),name:'General',answers:[]}]})),settings:{}}}
+function loadBook(){if(!store)return freshBook();try{return validBook(JSON.parse(store.getItem(NB_KEY)||'null'))||freshBook()}catch(_){return freshBook()}}
+let book=loadBook();
+const cur={s:null,c:null,a:null};    // the open notebook (subject s, section c) and page a; all null on the practice page
+let nbT=null,nbUndo=null,nbUndoT=null,formMode=null,openActs=null;
+function nbStatus(t){$('nbStatus').textContent=t}
+function backupNote(t){$('nbBackupNote').textContent=t}
+function saveBook(){
+  if(!store){nbStatus('This browser can\'t keep pages. Use Export backup before you close the page.');return false}
+  try{store.setItem(NB_KEY,JSON.stringify(book));return true}
+  catch(_){nbStatus('Couldn\'t save, as this browser\'s storage is full or blocked. Use Export backup to keep these pages.');return false}
+}
+const subj=()=>book.subjects.find(x=>x.id===cur.s);
+const sect=()=>{const S=subj();return S&&S.sections.find(x=>x.id===cur.c)};
+const ans=()=>{const C=sect();return C&&cur.a?C.answers.find(x=>x.id===cur.a):null};
+function fixCur(){if(!ans()){cur.a=null;cur.s=null;cur.c=null}}
+function longDay(t){return new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function day(t){return t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}):''}
+function fill(sel,items,val){
+  sel.innerHTML='';
+  for(const [v,t] of items){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}
+  sel.value=val==null?'':val;
+}
+const byCreated=C=>[...C.answers].sort((x,y)=>x.created-y.created);
+const allBooks=()=>book.subjects.flatMap(S=>S.sections.map(C=>({S,C})));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+let pageActs=null,renaming=null;   // renaming: the row being renamed in place
+// ---- export a notebook as a PDF file, made here in the page (no upload, works offline) ----
+// The file is plain ASCII PDF with the built-in Helvetica font, so it saves the same way everywhere.
+const WIN={'\u2022':149,'\u201C':147,'\u201D':148,'\u2018':145,'\u2019':146,'\u2013':150,'\u2014':151,'\u00b7':183};
+function pdfStr(t){let o='';for(const ch of t){const c=ch.charCodeAt(0);let b=WIN[ch]!==undefined?WIN[ch]:c<256?c:63;
+  if(b===40||b===41||b===92)o+='\\'+String.fromCharCode(b);else if(b<32||b>126)o+='\\'+b.toString(8).padStart(3,'0');else o+=String.fromCharCode(b)}return '('+o+')'}
+function wrapLine(t,maxChars){const out=[];for(const para of t.split('\n')){let line='';
+  for(const w of para.split(/ +/)){if(!line){line=w}else if((line+' '+w).length<=maxChars){line+=' '+w}else{out.push(line);line=w}
+    while(line.length>maxChars){out.push(line.slice(0,maxChars));line=line.slice(maxChars)}}
+  out.push(line)}return out}
+function makePdf(title,pages){   // pages: [{head,text}]
+  const W=595,H=842,L=72,TOP=770,LH=24,SIZE=14,MAXC=66,ROWS=Math.floor((TOP-70)/LH);
+  const sheets=[];
+  for(const pg of pages){let lines=wrapLine(pg.text||'',MAXC);if(!lines.length)lines=[''];
+    let first=true;while(lines.length||first){sheets.push({head:pg.head+(first?'':' (continued)'),lines:lines.splice(0,ROWS)});first=false;if(!lines.length)break}}
+  const objs=[];const add=x=>{objs.push(x);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const kids=[];
+  sheets.forEach((sh,i)=>{
+    let c='0.75 0.82 0.95 RG 0.5 w\n';for(let r=0;r<ROWS;r++){const y=TOP-8-r*LH-6;c+=`40 ${y} m ${W-40} ${y} l S\n`}   // a ruled line just under each line of writing
+    c+=`0.9 0.45 0.45 RG 0.8 w 62 40 m 62 ${H-40} l S\n`;
+    c+=`BT /F1 11 Tf 0.35 0.35 0.35 rg ${L} ${H-48} Td ${pdfStr(title+'  \u00b7  '+sh.head)} Tj ET\n`;
+    c+=`BT /F1 ${SIZE} Tf 0.1 0.25 0.6 rg ${LH} TL ${L} ${TOP-8} Td\n`;for(const ln of sh.lines)c+=`${pdfStr(ln)} Tj T*\n`;c+='ET\n';
+    c+=`BT /F1 9 Tf 0.5 0.5 0.5 rg ${W/2-40} 24 Td ${pdfStr('Sheet '+(i+1)+' of '+sheets.length)} Tj ET\n`;
+    const cs=add(`<< /Length ${c.length} >>\nstream\n${c}endstream`);
+    kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cs} 0 R >>`));
+  });
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n';const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xref=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+async function exportPdf(S2,C2){
+  try{nbSaveNow()}catch(_){}
+  const pages=C2.answers.map((A,i)=>({head:'Page '+(i+1)+(A.title&&!/^Page \d+$/.test(A.title)?': '+A.title:'')+(A.created?'  \u00b7  '+new Date(A.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''),text:A.text||''}));
+  if(!pages.length){nbStatus('This notebook has no pages yet.');return}
+  const pdf=makePdf(S2.name+' \u00b7 '+C2.name,pages),name=(S2.name+' - '+C2.name).replace(/[^A-Za-z0-9 -]+/g,'').trim().replace(/ +/g,'-')+'.pdf';
+  try{
+    if(dlCap){await dlCap.save({filename:name,data:pdf})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    nbStatus('Saved '+name+' ('+plural(pages.length,'page')+'). It is made on this device; nothing is uploaded.');
+  }catch(_){nbStatus('The PDF didn\'t save. Try again.')}
+}
+function acts(li,items){const d=el('div','acts');for(const x of items)d.append(x);li.append(d)}
+function btn(label,fn,cls){const b=el('button',cls||null,label);b.type='button';b.addEventListener('click',fn);return b}
+function confirmBtn(label,what,act){   // press twice to delete
+  const x=btn(label,()=>{if(x.dataset.armed){act();return}x.dataset.armed='1';x.textContent='Press again to delete';nbStatus('This deletes '+what+'. Press again to go ahead.');setTimeout(()=>{if(x.isConnected){delete x.dataset.armed;x.textContent=label}},5000)});
+  return x;
+}
+function renameBox(li,fields,save){   // plain text boxes right on the row
+  const inputs=fields.map(([label,val,hint])=>{const i=el('input');i.type='text';i.maxLength=60;i.value=val;i.setAttribute('aria-label',label);i.placeholder=hint||label;i.dataset.opt=hint?'1':'';return i});
+  const done=()=>{const v=inputs.map(i=>i.value.trim());if(inputs.some(i=>!i.value.trim()&&!i.dataset.opt)){inputs.find(i=>!i.value.trim()).focus();return}save(v);renaming=null;saveBook();renderNb()};
+  for(const i of inputs)i.addEventListener('keydown',e=>{if(e.key==='Enter')done();if(e.key==='Escape'){e.stopPropagation();renaming=null;renderNb()}});
+  acts(li,[...inputs,btn('Save',done),btn('Cancel',()=>{renaming=null;renderNb()})]);
+  setTimeout(()=>inputs[0].focus(),0);
+}
+function renderNb(){
+  fixCur();
+  $('nbPdf').hidden=!sect();
+  const S=subj(),C=sect(),A=ans();
+  const ul=$('nbBooks');ul.innerHTML='';
+  const books=allBooks();
+  if(!books.length)ul.append(el('li','empty','No notebooks yet. Press New notebook.'));
+  for(const {S:S2,C:C2} of books){
+    const isOpen=C2.id===cur.c;
+    const li=el('li',isOpen?'on':''),b=el('button','bk');
+    b.type='button';b.append(el('span','t',S2.name+' \u00b7 '+C2.name),el('span','d',' '+plural(C2.answers.length,'page')));
+    b.setAttribute('aria-label','Write in '+S2.name+', '+C2.name);
+    b.addEventListener('click',()=>{useNotebook(S2.id,C2.id);hideNb()});
+    const m=btn('\u22ef',()=>{openActs=openActs===C2.id?null:C2.id;pageActs=null;renderNb()},'more');m.setAttribute('aria-label','More for '+S2.name+', '+C2.name);
+    li.append(b,m);
+    if(renaming&&renaming.id===C2.id)renameBox(li,[['Subject',S2.name],['Section or chapter',C2.name]],([a,b])=>{S2.name=a.slice(0,60);C2.name=b.slice(0,60);openActs=null});
+    else if(openActs===C2.id){
+      const items=[btn('Rename',()=>{renaming={id:C2.id};renderNb()})];
+      items.push(btn('Export as PDF',()=>exportPdf(S2,C2)));
+      if(isOpen)items.push(btn('Close notebook',()=>{closeAnswer();openActs=null;hideNb()}));
+      items.push(confirmBtn('Delete',S2.name+' \u00b7 '+C2.name+' and its '+plural(C2.answers.length,'page'),()=>delBook(S2,C2)));
+      acts(li,items);
+    }
+    ul.append(li);
+    if(isOpen){   // the open notebook's pages sit right under it
+      const pli=el('li','pages'),pul=el('ul');
+      byCreated(C2).forEach((P,i)=>{
+        const r=el('li',P.id===cur.a?'cur':''),pb=el('button','bk');pb.type='button';
+        pb.append(el('span','t','Page '+(i+1)+(P.title&&!/^Page \d+$/.test(P.title)?': '+P.title:'')+(P.id===cur.a?' (on screen)':'')),el('span','d',' '+day(P.created)+', '+plural(countWords(P.text||''),'word')));
+        pb.addEventListener('click',()=>{if(P.id!==cur.a)openAnswer(P.id,S2.id,C2.id);hideNb()});
+        const pm=btn('\u22ef',()=>{pageActs=pageActs===P.id?null:P.id;openActs=null;renderNb()},'more');pm.setAttribute('aria-label','More for page '+(i+1));
+        r.append(pb,pm);
+        if(renaming&&renaming.id===P.id)renameBox(r,[['Name for this page',/^Page \d+$/.test(P.title)?'':P.title,'A name, like Clouds']],([a])=>{P.title=a?a.slice(0,80):'Page '+(i+1);pageActs=null});
+        else if(pageActs===P.id){
+          const targets=allBooks().filter(x=>x.C!==C2);
+          const sel=el('select');sel.setAttribute('aria-label','Move to notebook');
+          for(const t of targets){const o=el('option',null,t.S.name+' \u00b7 '+t.C.name);o.value=t.C.id;sel.append(o)}
+          const items=[btn('Rename',()=>{renaming={id:P.id};renderNb()})];
+          if(targets.length)items.push(sel,btn('Move',()=>{if(P.id!==cur.a)openAnswer(P.id,S2.id,C2.id);moveAnswer(sel.value);pageActs=null;renderNb()}));
+          items.push(confirmBtn('Delete','page '+(i+1)+' of '+S2.name+' \u00b7 '+C2.name,()=>delPage(C2,P)));
+          acts(r,items);
+        }
+        pul.append(r);
+      });
+      const np=el('li');np.append(btn('New page',()=>{newPage(S2.id,C2.id,false);hideNb()}));pul.append(np);
+      pli.append(pul);ul.append(pli);
+    }
+  }
+  const dl=$('nbSubjects');dl.innerHTML='';for(const S2 of book.subjects){const o=document.createElement('option');o.value=S2.name;dl.append(o)}
+  const pageNo=A?byCreated(C).indexOf(A)+1:0;
+  $('nbWhere').textContent=A?S.name+' \u00b7 '+C.name+' \u00b7 Page '+pageNo+(A.title&&!/^Page \d+$/.test(A.title)?': '+A.title:''):'Practice page (not saved)';
+  $('nbSave').hidden=!!A;
+  $('pageInfo').textContent=longDay(A&&A.created?A.created:Date.now());
+}
+function delPage(C,P){
+  if(P.id===cur.a){clearTimeout(nbT);cur.a=null;cur.s=null;cur.c=null;hideUndo();resetRound()}
+  C.answers=C.answers.filter(x=>x!==P);pageActs=null;saveBook();renderNb();nbStatus('Page deleted.');
+}
+function showText(t){
+  stopDemo();writer.clear();writer.paused=false;
+  writtenText=t;written.textContent='';if(t)written.append(document.createTextNode(t));written.append(pen);
+  wordsWritten=0;maxBehind=0;greenMs=0;totalMs=0;spokenLog=[];heardWords=countWords(t);activeMs=0;doneAt=[];$('sSpeak').textContent='0';zone='green';wasWarned=false;
+  sheet.scrollTop=sheet.scrollHeight;update();
+}
+function nbSaveNow(){
+  clearTimeout(nbT);nbT=null;
+  const A=ans();if(!A)return;
+  A.text=writtenText+writer.queue;A.updated=Date.now();if(A.text.trim())delete A.auto;
+  if(saveBook()){const d=new Date(A.updated);nbStatus('Saved in this browser at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+'.')}
+}
+function nbTouch(){if(!cur.a)return;clearTimeout(nbT);nbT=setTimeout(nbSaveNow,800)}
+function dropIfEmptyAuto(){   // a page made only by opening a notebook, and never written on, is not kept
+  const C=sect(),A=ans();
+  if(A&&A.auto&&!(writtenText+writer.queue).trim()){C.answers=C.answers.filter(x=>x!==A);saveBook()}
+}
+// v9.5: words on the unsaved practice page are never dropped. Opening or making a notebook keeps them as a new page there.
+const practiceText=()=>cur.a?'':(writtenText+writer.queue);
+function adoptPractice(sId,cId){
+  if(cur.a||demoPage||!practiceText().trim())return null;
+  const S=book.subjects.find(x=>x.id===sId),C=S&&S.sections.find(x=>x.id===cId);if(!C)return null;
+  const now=Date.now(),A={id:newId(),title:'Page '+(C.answers.length+1),text:practiceText(),created:now,updated:now};
+  C.answers.push(A);cur.s=sId;cur.c=cId;cur.a=A.id;hideUndo();saveBook();renderNb();
+  nbStatus('Saved the practice page into '+S.name+' \u00b7 '+C.name+' as Page '+C.answers.length+'. New words are saved as you go.');
+  return A;
+}
+function openAnswer(id,sId,cId){
+  if(!cur.a&&!demoPage&&sId&&practiceText().trim()){const k=adoptPractice(sId,cId);if(k&&k.id!==id){const msg=$('nbStatus').textContent;openAnswer(id,sId,cId);nbStatus(msg+' Now showing the page you picked.')}return}
+  nbSaveNow();hideUndo();if(cur.a!==id)dropIfEmptyAuto();
+  const old={...cur};
+  if(sId){cur.s=sId;cur.c=cId}
+  cur.a=id;const A=ans();if(!A){Object.assign(cur,old);renderNb();return}
+  showText(A.text);renderNb();
+  nbStatus(A.text?'Carry on where you left off. New words are added to this page and saved as you go.':'This page is empty and ready. Everything said on it is saved as you go.');
+}
+function newPage(sId,cId,auto){
+  const S=book.subjects.find(x=>x.id===sId),C=S&&S.sections.find(x=>x.id===cId);if(!C)return;
+  if(adoptPractice(sId,cId))return;
+  nbSaveNow();dropIfEmptyAuto();
+  const now=Date.now(),A=Object.assign({id:newId(),title:'Page '+(C.answers.length+1),text:'',created:now,updated:now},auto?{auto:true}:{});
+  C.answers.push(A);saveBook();openAnswer(A.id,sId,cId);
+}
+// open a notebook: its latest page, or a new Page 1 if it has none
+function useNotebook(sId,cId){
+  const S=book.subjects.find(x=>x.id===sId),C=S&&S.sections.find(x=>x.id===cId);if(!C)return;
+  if(cur.a&&cur.c===cId){renderNb();return}
+  if(adoptPractice(sId,cId))return;
+  if(C.answers.length){const A=[...C.answers].sort((x,y)=>y.updated-x.updated)[0];openAnswer(A.id,sId,cId);return}
+  newPage(sId,cId,true);
+}
+function closeAnswer(){nbSaveNow();dropIfEmptyAuto();hideUndo();cur.a=null;cur.s=null;cur.c=null;resetRound();renderNb();nbStatus('Practice page. Nothing on it is saved until you press Save page.')}
+function moveAnswer(toC){
+  const A=ans(),C=sect();if(!A)return;
+  let S2=null,C2=null;for(const s2 of book.subjects)for(const c2 of s2.sections)if(c2.id===toC){S2=s2;C2=c2}
+  if(!C2||C2===C)return;
+  nbSaveNow();C.answers=C.answers.filter(x=>x!==A);C2.answers.push(A);
+  cur.s=S2.id;cur.c=C2.id;saveBook();renderNb();
+  nbStatus('Moved to '+S2.name+' \u00b7 '+C2.name+'. It is still open, so you can carry on.');
+}
+function delBook(S,C){
+  if(cur.c===C.id){clearTimeout(nbT);cur.a=null;cur.s=null;cur.c=null;hideUndo();resetRound()}
+  S.sections=S.sections.filter(x=>x!==C);if(!S.sections.length)book.subjects=book.subjects.filter(x=>x!==S);
+  openActs=null;saveBook();renderNb();nbStatus('Deleted '+S.name+' \u00b7 '+C.name+'.');
+}
+function hideUndo(){clearTimeout(nbUndoT);nbUndo=null;$('nbUndo').hidden=true}
+function clearPage(){
+  const A=ans(),had=A?writtenText+writer.queue:'';
+  resetRound();
+  if(A){
+    nbSaveNow();
+    if(had){nbUndo={id:A.id,text:had};$('nbUndo').hidden=false;clearTimeout(nbUndoT);nbUndoT=setTimeout(hideUndo,20000);nbStatus('Page cleared. Undo clear brings it back.')}
+  }
+}
+$('nbUndo').addEventListener('click',()=>{
+  const u=nbUndo;hideUndo();if(!u)return;
+  if(cur.a!==u.id){const A=book.subjects.flatMap(x=>x.sections).flatMap(x=>x.answers).find(x=>x.id===u.id);if(A){A.text=u.text;A.updated=Date.now();saveBook()}return}
+  showText(u.text);nbSaveNow();
+});
+function showNb(){openActs=null;pageActs=null;renaming=null;renderNb();$('nbPanel').hidden=false;$('nbOpen').setAttribute('aria-expanded','true');$('nbHide').focus()}
+function hideNb(){$('nbPanel').hidden=true;closeForm();$('nbOpen').setAttribute('aria-expanded','false')}
+$('nbOpen').addEventListener('click',()=>$('nbPanel').hidden?showNb():hideNb());
+$('nbHide').addEventListener('click',hideNb);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nbPanel').hidden)hideNb()});
+
+// one small form: a new notebook (subject + section), renaming a notebook, or renaming a page
+function openForm(kind,S,C,P){
+  formMode={kind,S,C,P};
+  const two=kind!=='rename-page';
+  $('nbName2Wrap').hidden=!two;
+  $('nbName').setAttribute('list',kind==='new-book'?'nbSubjects':'');if(kind!=='new-book')$('nbName').removeAttribute('list');
+  if(kind==='save-page'){formMode.kind='new-book';$('nbFormLbl').textContent='Save this page into a notebook. Subject (pick one or type a new one)';$('nbName').value='';$('nbFormLbl2').textContent='Section or chapter';$('nbName2').value='';$('nbName').setAttribute('list','nbSubjects')}
+  if(kind==='new-book'){$('nbFormLbl').textContent='Subject (pick one or type a new one)';$('nbName').value='';$('nbFormLbl2').textContent='Section or chapter';$('nbName2').value=''}
+  if(kind==='rename-book'){$('nbFormLbl').textContent='Subject (renames it for all its notebooks)';$('nbName').value=S.name;$('nbFormLbl2').textContent='Section or chapter';$('nbName2').value=C.name}
+  if(kind==='rename-page'){$('nbFormLbl').textContent='Name for this page';$('nbName').value=P?P.title:''}
+  $('nbForm').hidden=false;$('nbName').focus();
+}
+function closeForm(){formMode=null;$('nbForm').hidden=true}
+function submitForm(){
+  if(!formMode)return;
+  const n1=$('nbName').value.trim().slice(0,60),n2=$('nbName2').value.trim().slice(0,60)||'General';
+  if(!n1){$('nbFormLbl').textContent='Type a name first';return}
+  const {kind,S,C,P}=formMode;closeForm();
+  if(kind==='rename-page'){if(P){P.title=n1.slice(0,80);saveBook()}pageActs=null;renderNb();return}
+  if(kind==='rename-book'){S.name=n1;C.name=n2;saveBook();openActs=null;renderNb();return}
+  // new notebook: reuse the subject if it exists (any case), then the section if it exists
+  let S2=book.subjects.find(x=>x.name.toLowerCase()===n1.toLowerCase());
+  if(!S2){S2={id:newId(),name:n1,sections:[]};book.subjects.push(S2)}
+  let C2=S2.sections.find(x=>x.name.toLowerCase()===n2.toLowerCase());
+  if(!C2){C2={id:newId(),name:n2,answers:[]};S2.sections.push(C2)}
+  saveBook();useNotebook(S2.id,C2.id);hideNb();
+}
+$('nbOk').addEventListener('click',submitForm);
+for(const id of ['nbName','nbName2'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')submitForm();if(e.key==='Escape'){e.stopPropagation();closeForm()}});
+$('nbCancel').addEventListener('click',closeForm);
+$('nbNew').addEventListener('click',()=>openForm(practiceText().trim()&&!demoPage?'save-page':'new-book'));
+$('nbSave').addEventListener('click',()=>{showNb();openForm('save-page')});
+
+// delete asks for a second press on the same button
+const armed={};
+function twoStep(btn,what,act,note){
+  $(btn).addEventListener('click',()=>{
+    if(armed[btn]){clearTimeout(armed[btn]);armed[btn]=null;$(btn).textContent=$(btn).dataset.label;act();return}
+    $(btn).dataset.label=$(btn).textContent;$(btn).textContent='Press again to delete';(note||nbStatus)('This deletes '+what()+'. Press the button again to go ahead.');
+    armed[btn]=setTimeout(()=>{armed[btn]=null;$(btn).textContent=$(btn).dataset.label},5000);
+  });
+}
+const nAns=list=>list.reduce((n,c)=>n+c.answers.length,0);
+const plural=(n,w)=>n+' '+w+(n==1?'':'s');
+twoStep('nbWipe',()=>'every notebook and page in this browser, the writer profiles and the saved writer speed',()=>{
+  clearTimeout(nbT);book=freshBook();cur.s=cur.c=cur.a=null;hideUndo();
+  if(store){try{store.removeItem(NB_KEY)}catch(_){}}
+  resetRound();renderNb();renderProfiles('');backupNote('All notebooks deleted from this browser.');
+},t=>backupNote(t));
+
+// backup to a file and back
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('nbExport').hidden=inArtifact&&!dlCap;
+$('nbExport').addEventListener('click',async()=>{
+  nbSaveNow();
+  const data=JSON.stringify(book,null,1),name='scribe-notebooks-'+today()+'.json';
+  try{
+    if(dlCap)await dlCap.save({filename:name,data});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    backupNote('Backup saved as '+name+'. Keep it somewhere safe.');
+  }catch(_){backupNote('The backup didn\'t save. Try again.')}
+});
+$('nbImport').addEventListener('click',()=>$('nbFile').click());
+$('nbFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const b=validBook(JSON.parse(await f.text()));
+    if(!b){backupNote('That file isn\'t a notebook backup from this page.');return}
+    nbSaveNow();const r=mergeBooks(book,b);saveBook();renderNb();
+    if(cur.a){const A=ans();if(A)showText(A.text)}
+    backupNote('Backup added: '+plural(r.added,'new page')+', and '+r.updated+' updated with a newer copy.');
+  }catch(_){backupNote('That file couldn\'t be read as a notebook backup.')}
+});
+addEventListener('pagehide',()=>{if(nbT)nbSaveNow()});
+
+// ---- writer profiles: one adult writer's speed, pauses and spelling settings ----
+function profiles(){return book.profiles||(book.profiles=[])}
+function renderProfiles(sel){renderSpelled();
+  fill($('profSel'),[['','No profile'],...profiles().map(p=>[p.id,p.name+(p.age?', '+p.age:'')+' ('+p.wpm+' a minute)'])],sel||'');
+  $('profUpd').disabled=$('profDel').disabled=!$('profSel').value;
+}
+function applyProfile(p){
+  $('pause').checked=p.pauses!==false;$('spellMode').value=p.spellMode||'class';$('spellList').value=p.spellList||'';
+  setWpm(p.wpm,true);
+  $('profNote').textContent='Using '+p.name+"'s settings: "+p.wpm+' words a minute.';
+}
+function currentProfile(){return {wpm:writer.wpm,pauses:$('pause').checked,spellMode:$('spellMode').value,spellList:$('spellList').value.slice(0,4000)}}
+$('profSel').addEventListener('change',e=>{const p=profiles().find(x=>x.id===e.target.value);$('profUpd').disabled=$('profDel').disabled=!p;if(p)applyProfile(p);else $('profNote').textContent='No profile chosen.'});
+$('profSave').addEventListener('click',()=>{$('profForm').hidden=false;$('profName').value='';$('profAge').value='';$('profName').focus()});
+$('profCancel').addEventListener('click',()=>{$('profForm').hidden=true});
+$('profOk').addEventListener('click',()=>{
+  const name=$('profName').value.trim().slice(0,40);if(!name){$('profName').focus();return}
+  const age=parseInt($('profAge').value,10);
+  const p=Object.assign({id:newId(),name,age:age>=5&&age<=99?age:null},currentProfile());
+  profiles().push(p);saveBook();$('profForm').hidden=true;renderProfiles(p.id);
+  $('profNote').textContent='Saved '+name+': '+p.wpm+' words a minute.';
+});
+$('profUpd').addEventListener('click',()=>{const p=profiles().find(x=>x.id===$('profSel').value);if(!p)return;Object.assign(p,currentProfile());saveBook();renderProfiles(p.id);$('profNote').textContent='Updated '+p.name+': '+p.wpm+' words a minute.'});
+twoStep('profDel',()=>{const p=profiles().find(x=>x.id===$('profSel').value);return p?'the writer profile '+p.name:'nothing'},()=>{
+  book.profiles=profiles().filter(x=>x.id!==$('profSel').value);saveBook();renderProfiles('');$('profNote').textContent='Profile deleted.'},t=>{$('profNote').textContent=t});
+renderProfiles(book.settings.profile||'');
+// theme: Auto follows the device (or claude.ai), Light and Dark fix it; remembered in this browser
+const rootTheme=document.documentElement.getAttribute('data-theme');
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else if(rootTheme)r.setAttribute('data-theme',rootTheme);else r.removeAttribute('data-theme');
+  $('themeBtn').textContent='Theme: '+(t==='light'?'Light':t==='dark'?'Dark':'Auto');
+}
+// ---- exam timer: its own clock, separate from the writer; works from the end time, so a hidden tab keeps time ----
+const exam={min:book.settings.examMin||60,endAt:0,left:0,running:false,said:{}};
+function examLeftMs(){return exam.running?Math.max(0,exam.endAt-Date.now()):exam.left}
+function hmm(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x}
+function shortLeft(ms){const t=Math.ceil(ms/1000);return t>=3600?Math.floor(t/3600)+' h '+Math.floor(t%3600/60)+' min':hmm(ms)}
+const EXAM_IDS=['exam5','exam30','exam60','exam120','exam180'];
+const lenWords=m=>(m>=60?Math.floor(m/60)+' h':'')+(m%60?(m>=60?' ':'')+m%60+' min':'')
+function examShow(){
+  const ms=examLeftMs(),started=exam.running||exam.left!==exam.min*60000;
+  $('examLeft').textContent=hmm(ms);
+  const L=exam.min*60000,W=Math.min(30*60000,L/2),S=Math.min(10*60000,L/6);   // 30 and 10 minutes, or less for a short timer
+  const z=!started?'':ms<=S?'stop':ms<=W?'warn':'';
+  $('examBtn').className=z;$('examBox').classList.toggle('warn',z==='warn');$('examBox').classList.toggle('stop',z==='stop');
+  $('examBtn').textContent=started?(ms<=0?'Time is up':shortLeft(ms)+' left'):'Exam timer';
+  $('examGo').textContent=exam.running?'Pause':started&&ms>0?'Resume':'Start';
+  $('examGo').disabled=ms<=0&&started;
+  for(const id of EXAM_IDS)$(id).classList.toggle('on',+$(id).dataset.min===exam.min);
+  if(started){
+    const note=ms<=0?'Time is up. Finish the sentence and stop.':ms<=S?'Less than '+lenWords(Math.round(S/60000)||1)+' left. Start wrapping up.':ms<=W?'Less than '+lenWords(Math.round(W/60000)||1)+' left. Check what is still to answer.':exam.running?'Running. It keeps time even if this page is in the background.':'Paused.';
+    if($('examNote').textContent!==note)$('examNote').textContent=note;
+  }
+  if(exam.running&&ms<=0){exam.running=false;exam.left=0;examShow()}
+}
+function examSetLen(m){m=Math.round(+m);if(!(m>=1&&m<=300)){$('examNote').textContent='Choose from 1 minute to 5 hours.';return}exam.min=m;exam.running=false;exam.left=m*60000;book.settings.examMin=m;saveBook();
+  $('examH').value=Math.floor(m/60);$('examM').value=m%60;$('examNote').textContent='Set to '+lenWords(m)+'. Press Start when ready.';examShow()}
+exam.left=exam.min*60000;$('examH').value=Math.floor(exam.min/60);$('examM').value=exam.min%60;
+for(const id of EXAM_IDS)$(id).addEventListener('click',()=>examSetLen($(id).dataset.min));
+const examTyped=()=>examSetLen((+$('examH').value||0)*60+(+$('examM').value||0));
+$('examSet').addEventListener('click',examTyped);
+for(const id of ['examH','examM'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')examTyped()});
+$('examGo').addEventListener('click',()=>{
+  if(exam.running){exam.left=Math.max(0,exam.endAt-Date.now());exam.running=false}
+  else if(examLeftMs()>0){exam.endAt=Date.now()+exam.left;exam.running=true;examToggle(false)}   // started: the box closes itself; the top button shows the time
+  examShow()});
+$('examReset').addEventListener('click',()=>{exam.running=false;exam.left=exam.min*60000;$('examNote').textContent='Reset to '+hmm(exam.left)+'. Press Start when the exam begins.';examShow()});
+function examToggle(open){$('examBox').hidden=!open;$('examBtn').setAttribute('aria-expanded',String(open))}
+$('examBtn').addEventListener('click',()=>examToggle($('examBox').hidden));
+$('examHide').addEventListener('click',()=>examToggle(false));
+document.addEventListener('click',e=>{if(!$('examBox').hidden&&!$('examBox').contains(e.target)&&!$('examBtn').contains(e.target))examToggle(false)});
+setInterval(examShow,1000);examShow();
+$('themeBtn').addEventListener('click',()=>{const order=['auto','light','dark'];const t=order[(order.indexOf(book.settings.theme||'auto')+1)%3];book.settings.theme=t;saveBook();applyTheme(t)});
+applyTheme(book.settings.theme||'auto');renderSpelled();
+renderNb();
+if(!store){const t='This browser can\'t keep pages here, so use Export backup before closing. The offline copy in Chrome saves them.';nbStatus(t);backupNote(t)}
+if(book.settings.spellList)$('spellList').value=book.settings.spellList;
+if(book.settings.spellMode)$('spellMode').value=book.settings.spellMode;
+if(book.settings.wpm){
+  setWpm(book.settings.wpm,true);
+  $('cDoneTxt').textContent='Using your saved writer speed of '+book.settings.wpm+' words a minute'+(book.settings.calDate?' from '+day(book.settings.calDate):'')+'. Calibrate again any time.';
+  showCal('cDone');
+}
+update();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-nohot]),textarea,select:not([data-nohot])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

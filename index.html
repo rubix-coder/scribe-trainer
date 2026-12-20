@@ -157,6 +157,7 @@ h1{white-space:nowrap}
 @media(max-width:520px){.hbtns button:not(.icon){padding:0 10px}}
 .hbtns button{min-height:36px;font-size:14px}
 .hbtns button.icon{width:36px;min-width:36px}
+.hbtns .howto{display:inline-flex;align-items:center;gap:5px}.howto svg{flex:none}
 .micbox button{min-height:36px}
 .nbpanel button{min-height:40px}
 .books .bk{min-height:40px}
@@ -170,12 +171,27 @@ h1{white-space:nowrap}
 .spellq{font-weight:700;font-size:13px;color:var(--mute);margin:0}
 .letters{font:31px/1.3 "Patrick Hand","Comic Sans MS",cursive;color:var(--blue);letter-spacing:.35em;margin:6px 0;min-height:1.3em;overflow-wrap:anywhere}
 .spell input{width:100%;max-width:none;font:24px/1.2 "Patrick Hand","Comic Sans MS",cursive;color:var(--blue);letter-spacing:.08em}
+
+/* v9.6 How to tour: fixed layer over the page, so nothing on the page moves */
+.tour{position:fixed;inset:0;z-index:1000}
+.tourspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);outline:3px solid var(--warn);outline-offset:3px;pointer-events:none;transition:top .35s ease,left .35s ease,width .35s ease,height .35s ease;animation:tourpulse 1.6s ease-in-out infinite}
+.tourspot.none{outline:none;animation:none}
+@keyframes tourpulse{50%{outline-offset:7px}}
+.tourcard{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;box-shadow:0 12px 32px rgba(0,0,0,.3);transition:top .35s ease,left .35s ease}
+.tourcard.fade{animation:tourin .3s ease}
+@keyframes tourin{from{opacity:0;transform:translateY(6px)}}
+.tourcard h2{font:800 17px/1.3 Nunito,sans-serif;margin:2px 0 4px}
+.tourcard p{margin:0 0 10px;font-size:15px}
+.tourcard .tourstep{font-size:13px;color:var(--mute);margin:0}
+.tourdots{display:flex;gap:5px;margin:0 0 10px}.tourdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tourdots i.on{background:var(--blue)}
+@media(max-width:560px){.tourcard{left:12px!important;right:12px;width:auto}}
+@media(prefers-reduced-motion:reduce){.tourspot,.tourcard{transition:none;animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Scribe pace trainer <span class="ver">v9.5</span></h1>
-  <div class="hbtns"><button id="examBtn" type="button" aria-controls="examBox" aria-expanded="false" title="Exam timer">Exam timer</button><button id="dl3" type="button" hidden title="Download offline copy">Download</button><button id="themeBtn" type="button" title="Switch between automatic, light and dark">Theme: Auto</button>
+  <h1>Scribe pace trainer <span class="ver">v9.6</span></h1>
+  <div class="hbtns"><button id="tourBtn" class="howto" type="button" aria-label="How to: a short tour of the page" title="A short tour of the page: what each part does"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path fill="var(--warn)" d="M10.4 15.2h3.2c.1-.9.6-1.7 1.3-2.3a4.3 4.3 0 1 0-5.8 0c.7.6 1.2 1.4 1.3 2.3z" opacity=".55"/></svg><span>How to</span></button><button id="examBtn" type="button" aria-controls="examBox" aria-expanded="false" title="Exam timer">Exam timer</button><button id="dl3" type="button" hidden title="Download offline copy">Download</button><button id="themeBtn" type="button" title="Switch between automatic, light and dark">Theme: Auto</button>
   <button id="helpBtn" class="icon" type="button" aria-controls="help" aria-label="Help" title="Help: features and spoken commands"><b aria-hidden="true" style="font-size:19px">?</b></button>
   <button id="openSet" class="icon" type="button" aria-controls="settings" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
 </header>
@@ -221,8 +237,13 @@ h1{white-space:nowrap}
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tourspot" id="tourSpot"></div>
+  <div class="tourcard" id="tourCard"><p class="tourstep" id="tourStep"></p><h2 id="tourT"></h2><p id="tourTxt"></p><div class="tourdots" id="tourDots" aria-hidden="true"></div>
+  <div class="row"><button id="tourBack" type="button">Back</button><button id="tourNext" class="main" type="button">Next</button><button id="tourSkip" type="button">Skip tour</button></div></div></div>
 <div class="helpwrap" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="helpbox">
   <div class="helphead"><h2 id="helpT">Help</h2><button id="helpClose" type="button">Close</button></div>
+  <div class="row"><button id="tourHelp" class="main" type="button">Take the tour</button></div>
+  <p class="note">The tour points at each part of the page with one line about it. It does not use the microphone or speak.</p>
   <h3>Using the page</h3>
   <ul>
     <li>Press Start speaking and answer out loud. The pretend writer copies the words at the speed set in Settings.</li>
@@ -233,7 +254,8 @@ h1{white-space:nowrap}
     <li>Save page, beside the page name, keeps what is on the practice page in a notebook. Opening or making a notebook while the practice page has words also keeps them there as a new page, so nothing is lost.</li>
     <li>Export as PDF (in the notebook list, or under ⋯ for any notebook) saves every page of that notebook as a PDF file, made on this device with nothing uploaded. It uses a plain print font, with ruled lines, page names and dates.</li>
     <li>Settings (the gear) has the writer speed, class presets, writer profiles, calibration, spelling, and backup.</li>
-    <li>Theme switches Auto, Light and Dark. Download saves the offline copy (inside Claude only).</li>
+    <li>Theme starts on Light. Press it to switch to Dark, then Auto (follows the device), then Light again. Your choice is remembered. Download saves the offline copy (inside Claude only).</li>
+    <li>How to (the lightbulb, top bar) runs a short tour of the page. It only starts when pressed.</li>
     <li>Exam timer: pick 5 min, 30 min, 1 h, 2 h or 3 h, or type hours and minutes (1 minute to 5 hours) and press Set, then Start. The top button shows the time left. It runs on its own, separate from Start speaking, and keeps time with the page in the background. The time turns orange at 30 minutes left and red at 10 minutes (sooner for short timers), with a quiet note and no sound. Pause, Resume and Reset are in the same box. The length is remembered on this device.</li>
   </ul>
   <h3>Say these for punctuation</h3>
@@ -408,7 +430,7 @@ h1{white-space:nowrap}
       <div class="row"><button id="dl" type="button" hidden>Download offline copy</button></div>
       <p class="note" id="dlnote" hidden>The offline copy is one file. Open it in Chrome on any laptop, with internet on for speech.</p>
   </div></details>
-  <p class="note fine">A practice tool only, made as a first mock. It doesn't diagnose or measure anything medical. On the practice page nothing said is saved until you press Save page. Pages in a notebook stay in this browser on this device only, and are never uploaded. In Chrome, the browser's own speech service turns speech into text. Version 9.5.</p>
+  <p class="note fine">A practice tool only, made as a first mock. It doesn't diagnose or measure anything medical. On the practice page nothing said is saved until you press Save page. Pages in a notebook stay in this browser on this device only, and are never uploaded. In Chrome, the browser's own speech service turns speech into text. Version 9.6.</p>
 </aside>
 <script>
 /*ENGINE-START*/
@@ -1641,6 +1663,91 @@ function useNotebook(sId,cId){
   if(C.answers.length){const A=[...C.answers].sort((x,y)=>y.updated-x.updated)[0];openAnswer(A.id,sId,cId);return}
   newPage(sId,cId,true);
 }
+
+// ---- v9.6 How to tour: runs only when How to or Take the tour is pressed. No microphone, no sound, nothing saved but "seen". ----
+const TOUR=[
+  {t:'Welcome',x:'Someone speaks, and a pretend writer copies the words at a set speed, like an exam scribe. This tour shows each part in one line. It does not use the microphone.'},
+  {el:'mic',t:'Start speaking',x:'Press it and answer out loud. The same button becomes Stop when you are done.'},
+  {el:'.meter',t:'Pace bar',x:'Shows how far behind the writer is. Green is fine, orange means slow down, red means stop and wait. There is never a sound.'},
+  {el:'sheet',t:'The writer\u2019s page',x:'The writer copies here at the set speed. Tap any written word to fix it, or say "scratch that" to take back the last word.'},
+  {el:'sheet',t:'Spelling box',x:'For a hard word, a small box opens at the writer\u2019s cursor. Say the letters one at a time, then "done" (or type them). The word is remembered next time.'},
+  {el:'nbOpen',t:'Practice page and notebooks',x:'On the Practice page nothing is saved. Tap here to pick a notebook (Subject \u00b7 Section) or one of its pages. Notebook pages save as you go.'},
+  {el:['nbSave','nbOpen'],t:'Save page and PDF',x:'Save page keeps the practice page in a notebook. In the notebook list, Export as PDF makes a PDF of every page, on this device.'},
+  {el:'examBtn',t:'Exam timer',x:'Pick a length (say 3 h) and press Start. It runs on its own and turns orange, then red, near the end.'},
+  {el:'helpBtn',t:'Spoken commands',x:'Say "comma", "full stop", "new line", "bullet", "open bracket", "open quote" and more. Help (?) lists every command.'},
+  {el:'mic',t:'If listening stops',x:'A bar appears at the bottom with Restart listening. One press starts it again. In the offline file, Chrome may ask for the microphone each time.'},
+  {el:'settings',open:'set',t:'Settings',x:'Six parts: This session, Writer and speed (class presets, profiles), Spelling, Calibrate, Notebooks and backup, Help and spoken commands.'},
+  {el:'tourBtn',t:'That\u2019s it',x:'Take this tour again any time from How to or from Help. To watch the writer first, try Play a fast example in Settings, This session.'}
+];
+let tourAt=-1,tourFrom=null,tourOpenedSet=false;
+const tourKey='scribe-trainer-tour-v1';
+function tourTarget(st){
+  const ids=st.el?[].concat(st.el):[];
+  for(const id of ids){const e=id[0]==='.'?document.querySelector(id):$(id);if(e&&!e.closest('[hidden]')&&e.getBoundingClientRect().width>0)return e}
+  return null;
+}
+function tourPlace(){
+  if(tourAt<0)return;
+  const st=TOUR[tourAt],e=tourTarget(st),spot=$('tourSpot'),card=$('tourCard'),vw=innerWidth,vh=innerHeight,pad=6;
+  let r=null;
+  if(e){const b=e.getBoundingClientRect();r={l:Math.max(4,b.left-pad),t:Math.max(4,b.top-pad),w:Math.min(vw-8,b.width+pad*2),h:Math.min(vh-8,b.height+pad*2)}}
+  spot.classList.toggle('none',!r);
+  if(r)Object.assign(spot.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'});
+  else Object.assign(spot.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});
+  const ch=card.offsetHeight||200,cw=Math.min(360,vw-24);
+  let top,left;
+  if(!r){top=Math.max(12,(vh-ch)/2);left=(vw-cw)/2}
+  else{
+    const below=r.t+r.h+12,above=r.t-ch-12;
+    if(below+ch<=vh-8)top=below;else if(above>=8)top=above;else top=Math.max(8,vh-ch-8);
+    left=Math.min(Math.max(12,r.l),vw-cw-12);
+    if(r.w>vw*0.6&&r.h>vh*0.5){top=vh-ch-16;left=r.l>vw/2?12:vw-cw-12}   // a big target: keep the card off to one side
+  }
+  card.style.top=top+'px';card.style.left=left+'px';
+}
+function tourShow(i){
+  if(i<0||i>=TOUR.length)return;
+  const st=TOUR[i];tourAt=i;
+  if(st.open==='set'){if($('settings').hidden){openSettings();tourOpenedSet=true}}
+  else if(tourOpenedSet){$('settings').hidden=true;$('scrim').hidden=true;$('openSet').setAttribute('aria-expanded','false');tourOpenedSet=false}
+  $('tourStep').textContent='Step '+(i+1)+' of '+TOUR.length;
+  $('tourT').textContent=st.t;$('tourTxt').textContent=st.x;
+  const d=$('tourDots');d.innerHTML='';TOUR.forEach((_,k)=>{const n=document.createElement('i');if(k===i)n.className='on';d.append(n)});
+  $('tourBack').disabled=i===0;$('tourNext').textContent=i===TOUR.length-1?'Finish':'Next';
+  const card=$('tourCard');card.classList.remove('fade');void card.offsetWidth;card.classList.add('fade');
+  const e=tourTarget(st);if(e&&e.scrollIntoView&&st.open!=='set')e.scrollIntoView({block:'nearest',inline:'nearest'});
+  tourPlace();requestAnimationFrame(tourPlace);
+  $('tourNext').focus();
+}
+function startTour(){
+  if(!$('help').hidden)closeHelp();
+  if(!$('examBox').hidden)examToggle(false);
+  if(!$('nbPanel').hidden)hideNb();
+  if(!$('settings').hidden){$('settings').hidden=true;$('scrim').hidden=true;$('openSet').setAttribute('aria-expanded','false')}
+  tourFrom=document.activeElement;tourOpenedSet=false;$('tour').hidden=false;tourShow(0);
+}
+function endTour(){
+  if(tourAt<0)return;
+  if(tourOpenedSet){$('settings').hidden=true;$('scrim').hidden=true;$('openSet').setAttribute('aria-expanded','false');tourOpenedSet=false}
+  tourAt=-1;$('tour').hidden=true;
+  try{if(store)store.setItem(tourKey,'seen')}catch(_){}
+  const f=tourFrom&&tourFrom!==document.body&&document.contains(tourFrom)&&!tourFrom.closest('[hidden]')?tourFrom:$('tourBtn');f.focus();
+}
+$('tourBtn').addEventListener('click',startTour);
+$('tourHelp').addEventListener('click',startTour);
+$('tourNext').addEventListener('click',()=>tourAt>=TOUR.length-1?endTour():tourShow(tourAt+1));
+$('tourBack').addEventListener('click',()=>tourShow(tourAt-1));
+$('tourSkip').addEventListener('click',endTour);
+addEventListener('keydown',e=>{
+  if(tourAt<0)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endTour();return}
+  if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();$('tourNext').click();return}
+  if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();if(tourAt>0)tourShow(tourAt-1);return}
+  if(e.key==='Tab'){const b=[...$('tourCard').querySelectorAll('button')].filter(x=>!x.disabled);const k=b.indexOf(document.activeElement);
+    if(k<0||(!e.shiftKey&&k===b.length-1)||(e.shiftKey&&k===0)){e.preventDefault();b[e.shiftKey?b.length-1:0].focus()}}
+},true);
+addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,true);
+
 function closeAnswer(){nbSaveNow();dropIfEmptyAuto();hideUndo();cur.a=null;cur.s=null;cur.c=null;resetRound();renderNb();nbStatus('Practice page. Nothing on it is saved until you press Save page.')}
 function moveAnswer(toC){
   const A=ans(),C=sect();if(!A)return;
@@ -1776,7 +1883,7 @@ $('profUpd').addEventListener('click',()=>{const p=profiles().find(x=>x.id===$('
 twoStep('profDel',()=>{const p=profiles().find(x=>x.id===$('profSel').value);return p?'the writer profile '+p.name:'nothing'},()=>{
   book.profiles=profiles().filter(x=>x.id!==$('profSel').value);saveBook();renderProfiles('');$('profNote').textContent='Profile deleted.'},t=>{$('profNote').textContent=t});
 renderProfiles(book.settings.profile||'');
-// theme: Auto follows the device (or claude.ai), Light and Dark fix it; remembered in this browser
+// theme: Light by default (v9.6); Auto follows the device (or claude.ai), Light and Dark fix it; remembered in this browser
 const rootTheme=document.documentElement.getAttribute('data-theme');
 function applyTheme(t){
   const r=document.documentElement;
@@ -1823,8 +1930,9 @@ $('examBtn').addEventListener('click',()=>examToggle($('examBox').hidden));
 $('examHide').addEventListener('click',()=>examToggle(false));
 document.addEventListener('click',e=>{if(!$('examBox').hidden&&!$('examBox').contains(e.target)&&!$('examBtn').contains(e.target))examToggle(false)});
 setInterval(examShow,1000);examShow();
-$('themeBtn').addEventListener('click',()=>{const order=['auto','light','dark'];const t=order[(order.indexOf(book.settings.theme||'auto')+1)%3];book.settings.theme=t;saveBook();applyTheme(t)});
-applyTheme(book.settings.theme||'auto');renderSpelled();
+$('themeBtn').addEventListener('click',()=>{const order=['auto','light','dark'];const t=order[(order.indexOf(book.settings.theme||'light')+1)%3];book.settings.theme=t;saveBook();applyTheme(t)});
+applyTheme(book.settings.theme||'light');   // v9.6: Light unless a theme was chosen
+renderSpelled();
 renderNb();
 if(!store){const t='This browser can\'t keep pages here, so use Export backup before closing. The offline copy in Chrome saves them.';nbStatus(t);backupNote(t)}
 if(book.settings.spellList)$('spellList').value=book.settings.spellList;

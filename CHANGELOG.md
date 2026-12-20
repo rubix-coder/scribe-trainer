@@ -5,6 +5,12 @@ Keep this next to scribe-pace-trainer.html. Newest first.
 ## Next (not built yet)
 - Make Settings simpler and easier to understand.
 
+## v9.6, 20 Dec 2026
+- How to tour: a "How to" button with a lightbulb in the top bar runs a 12-step tour. A highlight moves to each part (Start speaking, pace bar, the writer's page, spelling box, notebooks and Save page, PDF, exam timer, spoken commands, Restart listening, Settings) with one line about it, and Next, Back and Skip tour. Arrow keys move between steps; Escape ends it. It starts only when pressed (also from Help, "Take the tour"), never by itself. It does not use the microphone or speak, and it floats over the page, so nothing moves. Light, dark and phone width.
+- Light theme by default for anyone who has not picked a theme. The Theme button goes Light, Dark, Auto. A theme already chosen is kept.
+- User guide: USER_GUIDE.md for the repository (every feature, every Settings option, spoken commands, tips, privacy, troubleshooting), a printable guide.html, and a PDF of it. README has a Getting started section.
+- Checks: 221 unit, 41 end-to-end (theme checks now start on Light), 18 timer, 18 practice-page save, 37 tour and theme (new), 10 layout, 4 PDF. Not tried in real Chrome.
+
 ## v9.5, 20 Dec 2026
 - Saving the practice page. Before: making or opening a notebook while the practice page had words wiped those words, because the notebook opened an empty or older page. Now the words are never dropped. Making a notebook keeps them as its Page 1. Opening a notebook keeps them as a new page there. Tapping an older page first keeps them as a new page, then shows the page you tapped. The notebook list says where they went.
 - A "Save page" button sits next to "Practice page (not saved)". It opens the same form (Subject, Section, Save). It hides once the page is in a notebook. New notebook with words on the practice page asks the same way.

@@ -2,6 +2,13 @@
 
 A browser page for practising exam dictation with a scribe. The speaker dictates, and a pretend writer copies at a set pace, so both can learn to work together before the real exam.
 
+## Getting started
+1. Open the page in Chrome and press **How to** (the lightbulb in the top bar) for a 12-step tour. It starts only when pressed.
+2. Press **Start speaking**, allow the microphone, and answer out loud, saying punctuation ("comma", "full stop", "new line").
+3. Keep the bar beside Start speaking green. Press **Save page** to keep the page in a notebook.
+
+Full guide: [USER_GUIDE.md](USER_GUIDE.md). A printable version is in [guide.html](guide.html) (open it and press Ctrl+P, then Save as PDF).
+
 ## Use it
 Open `index.html` in Chrome (or the GitHub Pages link). Press **Start speaking** and allow the microphone.
 
@@ -11,7 +18,8 @@ Open `index.html` in Chrome (or the GitHub Pages link). Press **Start speaking**
 - Spelling box for hard words, remembered after one spelling
 - Exam countdown timer
 - Notebooks by subject and chapter, export/import, export as PDF
-- Help guide (? button) listing all commands
+- How to tour (lightbulb button) and a Help guide (? button) listing all commands
+- Light theme by default; Auto and Dark in one press
 
 ## Privacy
 Notebooks stay in the browser on the device, and can be exported or deleted there. Speech recognition is handled by the browser (Chrome may send audio to Google to turn it into text).

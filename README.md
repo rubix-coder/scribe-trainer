@@ -14,6 +14,6 @@ Open `index.html` in Chrome (or the GitHub Pages link). Press **Start speaking**
 - Help guide (? button) listing all commands
 
 ## Privacy
-Nothing is uploaded. Notebooks stay in the browser on the device, and can be exported or deleted there.
+Notebooks stay in the browser on the device, and can be exported or deleted there. Speech recognition is handled by the browser (Chrome may send audio to Google to turn it into text).
 
 See CHANGELOG.md for version history.

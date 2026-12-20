@@ -64,7 +64,8 @@ and it never uses the microphone or speaks.</p>
 spelling box at the writer’s cursor</figcaption>
 </figure>
 <h2 id="what-the-tour-shows">What the tour shows</h2>
-<p>Screenshots taken in Chrome (version 9.7).</p>
+<p>Screenshots taken in Chrome (version 9.7; the tour is the same in
+9.8).</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -95,8 +96,9 @@ points at:</p>
 <h2 id="getting-started-in-five-steps">Getting started in five
 steps</h2>
 <ol type="1">
-<li>Open the page in <strong>Chrome</strong> (the web link, or the
-<code>index.html</code> file). Speech needs the internet.</li>
+<li>Open the page in <strong>Chrome</strong> or <strong>Firefox</strong>
+(the GitHub Pages link is easiest). Chrome needs the internet for
+speech; Firefox may download its own speech model the first time.</li>
 <li>Optional: open <strong>Settings → Writer and speed</strong> and pick
 the writer’s class, for example <em>Class 12 writer (about 28 words a
 minute)</em>.</li>
@@ -434,7 +436,7 @@ press Stop.</li>
 for a file, so it may ask each time listening starts, and stops
 listening after a long pause. Press <strong>Restart listening</strong>
 to carry on; each press asks once.</li>
-<li>Both need the internet for speech, and both work in Chrome.</li>
+<li>Both work in Chrome and in Firefox.</li>
 </ul>
 <h2 id="tips">Tips</h2>
 <ul>
@@ -465,6 +467,14 @@ back:</strong> that is the offline file; use the web link, or press
 Restart listening when needed.</li>
 <li><strong>Listening stopped:</strong> press Restart listening at the
 bottom, or Start speaking.</li>
+<li><strong>“Nothing heard for a while” while speaking:</strong> the
+browser’s speech service has stopped sending words. From the web link
+the page restarts listening by itself; in the offline file press Restart
+listening at the bottom. The warning goes away as soon as words arrive,
+and time spent waiting for the writer to catch up doesn’t count as
+silence. Chrome sends words as you speak, so this shows after 12 quiet
+seconds; Firefox may send each sentence only when it ends, so there it
+waits 40 seconds and never while Firefox says someone is speaking.</li>
 <li><strong>A command was written as words:</strong> say it at the start
 of a phrase, or see Help for the exact words.</li>
 <li><strong>Lost words?</strong> Check Undo clear (20 seconds, on a

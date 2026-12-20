@@ -3,7 +3,7 @@
 A browser page for practising exam dictation with a scribe. The speaker dictates, and a pretend writer copies at a set pace, so both can learn to work together before the real exam.
 
 ## Getting started
-1. Open the page in Chrome and press **How to** (the lightbulb in the top bar) for a 12-step tour. It starts only when pressed.
+1. Open the page in Chrome or Firefox and press **How to** (the lightbulb in the top bar) for a 12-step tour. It starts only when pressed.
 2. Press **Start speaking**, allow the microphone, and answer out loud, saying punctuation ("comma", "full stop", "new line").
 3. Keep the bar beside Start speaking green. Press **Save page** to keep the page in a notebook.
 
@@ -12,7 +12,7 @@ A browser page for practising exam dictation with a scribe. The speaker dictates
 Full guide: [USER_GUIDE.md](USER_GUIDE.md). A printable version is in [guide.html](guide.html) (open it and press Ctrl+P, then Save as PDF).
 
 ## Use it
-Open `index.html` in Chrome (or the GitHub Pages link). Press **Start speaking** and allow the microphone.
+Open the GitHub Pages link (or `index.html`) in Chrome or Firefox. Press **Start speaking** and allow the microphone. Firefox may download its own speech model the first time.
 
 ## Features
 - Writer keeps a set pace (words per minute), with a pace bar beside Start

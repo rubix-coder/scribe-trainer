@@ -5,6 +5,15 @@ Keep this next to scribe-pace-trainer.html. Newest first.
 ## Next (not built yet)
 - Make Settings simpler and easier to understand.
 
+## v9.8, 20 Dec 2026
+- "Nothing heard for a while. Speaking?" showed while speaking (seen in Firefox). The warning (and, on the web link, a quiet restart of listening) came after 12 seconds with nothing from the speech service. Three things made it fire while someone was speaking:
+  1. Firefox's on-device speech may send each sentence only when it ends, with nothing in between. A sentence longer than 12 seconds counted as silence, so the warning showed and, on the web link, listening was restarted in the middle of the sentence. Now, in a browser that sends no in-between words, speech is never called silence while the browser says someone is speaking, and the wait is 40 seconds. Chrome, which sends words as they are spoken, keeps the 12 seconds.
+  2. Waiting for the writer counted as silence. After the speaker waited for the writer to catch up, the warning came up the moment the writer finished. Now the time counts only from when the writer has caught up (a paused writer or an open spelling box don't count either).
+  3. In the offline file, the bar said "Press Restart listening" but no button showed. Now the Restart listening button appears there. (The GitHub Pages link is now the main way to use the page; there listening restarts by itself.)
+- The warning goes away the moment any word or sound arrives, and on Stop.
+- Misheard words such as "past" for "pace" come from the browser's speech recognition, not from this page.
+- Checks: 238 unit (new: 40 s of Chrome-style speech and 72 s of Firefox-style speech, with words only every 18 seconds, never warn or restart, on the web link or the offline file; real silence still warns or restarts; words clear it at once; waiting for a slow writer does not warn), 41 end-to-end, 18 timer, 18 practice-page save, 48 tour and theme, 10 layout, 4 PDF. Also run in real headless Chrome 131 on a served page with a stand-in speech service in both styles: no warnings or restarts while speaking. The same Firefox-style run on version 9.7 showed the warning twice and restarted listening twice mid-sentence. Not tried in real Firefox or with a real microphone.
+
 ## v9.7, 20 Dec 2026
 - How to tour, spelling step: it pointed at the empty page, because the spelling box only appears while speaking. Now that step shows a sample spelling box at the writer's cursor, with "scientific" as heard and the faint "Spell the word" hint. It goes away on the next step, Back, Skip tour or Escape. It is only a picture: no microphone, no speech, nothing written or saved, and it floats so nothing moves.
 - Checked every step in real (headless) Chrome. Two more pointed at something hidden or crowded: "If listening stops" now shows a sample Restart listening bar at the bottom, and "Settings" folds the sections so all six names show, with the card beside the panel instead of over it. Sections open again as they were afterwards.

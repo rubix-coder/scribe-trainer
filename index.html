@@ -191,7 +191,7 @@ h1{white-space:nowrap}
 </head>
 <body>
 <header>
-  <h1>Scribe pace trainer <span class="ver">v9.7</span></h1>
+  <h1>Scribe pace trainer <span class="ver">v9.8</span></h1>
   <div class="hbtns"><button id="tourBtn" class="howto" type="button" aria-label="How to: a short tour of the page" title="A short tour of the page: what each part does"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path fill="var(--warn)" d="M10.4 15.2h3.2c.1-.9.6-1.7 1.3-2.3a4.3 4.3 0 1 0-5.8 0c.7.6 1.2 1.4 1.3 2.3z" opacity=".55"/></svg><span>How to</span></button><button id="examBtn" type="button" aria-controls="examBox" aria-expanded="false" title="Exam timer">Exam timer</button><button id="dl3" type="button" hidden title="Download offline copy">Download</button><button id="themeBtn" type="button" title="Switch between automatic, light and dark">Theme: Auto</button>
   <button id="helpBtn" class="icon" type="button" aria-controls="help" aria-label="Help" title="Help: features and spoken commands"><b aria-hidden="true" style="font-size:19px">?</b></button>
   <button id="openSet" class="icon" type="button" aria-controls="settings" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
@@ -288,7 +288,7 @@ h1{white-space:nowrap}
     <li>Say "correct" and the word, at the start of a sentence (for example "correct photosyl"), to change the last place it appears.</li>
     <li>Say "scratch that" to take back the last word.</li>
   </ul>
-  <p class="note">In the offline file (opened from Downloads), Chrome asks for the microphone each time listening starts, and stops listening after a long pause; press Restart listening to carry on, which asks once. From the web link, listening carries on by itself until Stop.</p>
+  <p class="note">In the offline file (opened from Downloads), Chrome asks for the microphone each time listening starts, and stops listening after a long pause; press Restart listening to carry on, which asks once. If the speech service stops sending words while it still says it is listening, the Restart listening button appears after 12 seconds with no words (40 seconds in browsers such as Firefox that send whole sentences), and goes away as soon as words arrive. Time spent waiting for the writer to catch up does not count. From the web link, listening carries on by itself until Stop.</p>
   <p class="note">The writer starts on each word as soon as it is heard, then keeps to the set speed; anything said faster waits in line and the bar shows the gap. If the speech service changes a word it has not written yet, the writer uses the corrected word. If "Write punctuation only when it is said out loud" is off in Settings, the service's own punctuation is used instead.</p>
 </div></div>
 <aside class="drawer" id="settings" aria-label="Settings" hidden>
@@ -431,7 +431,7 @@ h1{white-space:nowrap}
       <div class="row"><button id="dl" type="button" hidden>Download offline copy</button></div>
       <p class="note" id="dlnote" hidden>The offline copy is one file. Open it in Chrome on any laptop, with internet on for speech.</p>
   </div></details>
-  <p class="note fine">A practice tool only, made as a first mock. It doesn't diagnose or measure anything medical. On the practice page nothing said is saved until you press Save page. Pages in a notebook stay in this browser on this device only, and are never uploaded. In Chrome, the browser's own speech service turns speech into text. Version 9.7.</p>
+  <p class="note fine">A practice tool only, made as a first mock. It doesn't diagnose or measure anything medical. On the practice page nothing said is saved until you press Save page. Pages in a notebook stay in this browser on this device only, and are never uploaded. In Chrome, the browser's own speech service turns speech into text. Version 9.8.</p>
 </aside>
 <script>
 /*ENGINE-START*/
@@ -753,6 +753,7 @@ function speakingSpeed(){
 
 function update(){
   const behind=pendingWords();
+  if(behind||writer.writing||spell.active||writer.paused)lastBusyAt=performance.now();   // v9.8: waiting for the writer is not silence
   wordsWritten=countWritten();
   if(!writer.paused) maxBehind=Math.max(maxBehind,behind);
   const fill=$('fill');
@@ -762,7 +763,7 @@ function update(){
   if(spell.active){col='var(--warn)';m='Waiting for a spelling: \u201C'+spell.word.toLowerCase()+'\u201D, or say "skip"';s='Spell it letter by letter, or press Skip under the question.'}
   else if(writer.paused){col='var(--mute)';m='Writer paused';s=behind?behind+' word'+(behind==1?'':'s')+' still to write. Press Resume writer to carry on, or Clear page to start fresh.':'Nothing waiting. Speak or type to carry on.'}
   else if(listening&&!recActive&&(rec||dict)&&performance.now()-lastRecEvent>2500){col='var(--stop)';m='Not listening. Press Restart listening';s='The speech service stopped. Restart listening starts it again.'}
-  else if(listening&&rec&&recActive&&!behind&&!writer.writing&&performance.now()-lastRecEvent>STALL_MS){col='var(--warn)';m='Nothing heard for a while. Speaking? Press Restart listening';s='If words do not appear while speaking, the speech service has stopped.'}
+  else if(listening&&!behind&&!writer.writing&&recStalled()){col='var(--warn)';m=isFile?'No words for '+Math.round(stallLimit()/1000)+' seconds':'Nothing heard for a while';s='If words do not appear while speaking, the browser\u2019s speech service has stopped sending them. Restart listening starts it again.'}
   else if(!behind&&!writer.writing&&listening&&performance.now()-lastPartialAt<4000){m='Hearing you';s='Words reach the writer as the speech service settles them, within a couple of seconds.'}
   else if(!behind&&!writer.writing){m='The writer is keeping up';s='Say the next sentence when you are ready.'}
   else if(behind<=5){m='Good pace, keep going';s='The writer is '+behind+' word'+(behind==1?'':'s')+' behind.'}
@@ -777,7 +778,7 @@ function update(){
   else if(micStarting){lab='Starting the microphone...'}
   else if(listening&&writer.writing){lab='Listening, and the writer is writing';k='listen'}
   else if(listening&&!recActive&&(rec||dict)&&performance.now()-lastRecEvent>2500){lab='Not listening';k='pause'}
-  else if(listening&&rec&&recActive&&performance.now()-lastRecEvent>STALL_MS){lab='Listening, but nothing heard for a while';k='pause'}
+  else if(listening&&recStalled()){lab='Listening, but nothing heard for a while';k='pause'}
   else if(listening&&performance.now()-lastPartialAt<4000){lab='Listening, hearing words';k='listen'}
   else if(listening){lab='Listening, writer waiting for words';k='listen'}
   else if(writer.paused){lab='Paused';k='pause'}
@@ -889,7 +890,7 @@ $('demo').addEventListener('click',()=>{
 });
 
 // ---- speech input: Claude dictation inside claude.ai, browser speech when opened as a file ----
-let restarts=[],lastPartialAt=0,recActive=false,lastRecEvent=0,listening=false,dict=null,rec=null,dlCap=null,micOK=false,micStarting=false;
+let lastBusyAt=0,restarts=[],lastPartialAt=0,recActive=false,lastRecEvent=0,listening=false,dict=null,rec=null,dlCap=null,micOK=false,micStarting=false;
 let heardHandler=null,partialHandler=null;   // set while calibration is listening
 const mic=$('mic');
 function setMic(on){listening=on;micStarting=false;mic.textContent=on?'Stop':'Start speaking';mic.classList.toggle('on',on);update()}
@@ -997,7 +998,7 @@ function startListening(){
   return Promise.resolve(false);
 }
 function stopListening(){
-  holdMic(false);
+  holdMic(false);if(stallShown){stallShown=false;if($('micalertTxt').textContent===STALL_TXT)$('micalert').hidden=true}
   if(rec){setMic(false);try{rec.stop()}catch(_){}}
   else if(dict){dict.stop().catch(()=>{})}
 }
@@ -1011,11 +1012,12 @@ if(!inArtifact&&SR){
   rec=new SR();rec.lang='en-IN';rec.continuous=true;rec.interimResults=true;
   const log=(...a)=>{try{console.info('[scribe]',...a)}catch(_){}};
   rec.onstart=()=>{recActive=true;lastRecEvent=performance.now();log('listening started');update()};
-  for(const ev of ['onaudiostart','onsoundstart','onspeechstart'])rec[ev]=()=>{lastRecEvent=performance.now()};
-  rec.onresult=e=>{lastRecEvent=performance.now();let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)gotFinal(r[0].transcript);else interim+=r[0].transcript}
-    if(interim)gotPartial(interim)};
+  for(const ev of ['onaudiostart','onsoundstart','onspeechstart'])rec[ev]=()=>{lastRecEvent=performance.now();if(ev==='onspeechstart')speechOn=true;clearStall()};
+  rec.onspeechend=()=>{speechOn=false;lastRecEvent=performance.now()};
+  rec.onresult=e=>{lastRecEvent=performance.now();clearStall();let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)gotFinal(r[0].transcript);else interim+=r[0].transcript}
+    if(interim){gotInterim=true;gotPartial(interim)}};
   rec.onend=()=>{
-    recActive=false;try{console.info('[scribe] listening ended')}catch(_){}
+    recActive=false;speechOn=false;try{console.info('[scribe] listening ended')}catch(_){}
     flushPend(true);
     if(!listening)return;
     if(isFile){   // opened as a file, Chrome may ask for the microphone on every start, so don't start again by itself
@@ -1077,17 +1079,36 @@ function closeHelp(){$('help').hidden=true;if(helpFrom&&helpFrom.focus)helpFrom.
 $('helpBtn').addEventListener('click',openHelp);
 $('nbPdf').addEventListener('click',()=>{const S=subj(),C=sect();if(S&&C)exportPdf(S,C)});
 $('openHelp2').addEventListener('click',()=>{closeSettings();openHelp()});
-const STALL_MS=12000;   // no sound, speech or result for this long: the speech service may have stopped without saying so
+const STALL_MS=12000;
+// v9.8: when the speech service goes quiet in the offline file, show the Restart listening button (it can't restart by itself there)
+let stallShown=false;
+const STALL_TXT='No words are coming from the speech service. If you are speaking, press Restart listening.';
+// v9.8: browsers differ. Chrome sends a partial result every moment while someone speaks, so 12 quiet seconds is a real stop.
+// Firefox (on-device speech) may send words only when a sentence ends, so a long sentence is quiet for a while:
+// there, while the browser says speech is going on, it is never called silence, and the wait is 40 seconds.
+const FINAL_ONLY_MS=40000;
+let gotInterim=false,speechOn=false;
+function stallLimit(){return gotInterim?STALL_MS:FINAL_ONLY_MS}
+function recStalled(){
+  if(!rec||!recActive)return false;
+  if(!gotInterim&&speechOn)return false;
+  return performance.now()-Math.max(lastRecEvent,lastBusyAt)>stallLimit();
+}
+function clearStall(){if(!stallShown)return;stallShown=false;if($('micalertTxt').textContent===STALL_TXT)$('micalert').hidden=true;update()}   // no sound, speech or result for this long: the speech service may have stopped without saying so
 setInterval(()=>{
-  if(!listening||micStarting||isFile)return;   // a file never restarts by itself (see the end event)
-  const dead=(!recActive&&performance.now()-lastRecEvent>2500)||(recActive&&rec&&performance.now()-lastRecEvent>STALL_MS);
+  if(!listening||micStarting)return;
+  if(isFile){   // a file never restarts by itself (see the end event); offer the one-click restart instead
+    const quiet=recStalled();
+    if(quiet&&!stallShown){stallShown=true;$('micalert').hidden=false;$('micalertTxt').textContent=STALL_TXT}
+    return}
+  const dead=(!recActive&&performance.now()-lastRecEvent>2500)||recStalled();
   if(!dead)return;
   if(rec){try{console.info('[scribe] not listening; starting again')}catch(_){}lastRecEvent=performance.now();if(recActive){try{rec.abort()}catch(_){}}else{try{rec.start()}catch(_){}}}
   else{$('micalert').hidden=false;$('micalertTxt').textContent=recActive?'Nothing heard for a while. If you are speaking, press Restart listening.':'Not listening. Press Restart listening.'}
 },2000);
 // one click to get listening back: stop whatever is left, then start again
 $('micRestart').addEventListener('click',()=>{
-  $('micalert').hidden=true;onUserStart();
+  $('micalert').hidden=true;stallShown=false;onUserStart();
   if(rec){try{rec.abort()}catch(_){}listening=false;micStarting=false;setTimeout(()=>startListening(),300)}
   else{if(dict&&listening){dict.stop().catch(()=>{})}startListening()}
 });

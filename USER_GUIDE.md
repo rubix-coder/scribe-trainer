@@ -10,7 +10,7 @@ It is a practice tool only. It does not diagnose or measure anything medical.
 
 ## What the tour shows
 
-Screenshots taken in Chrome (version 9.7).
+Screenshots taken in Chrome (version 9.7; the tour is the same in 9.8).
 
 | | |
 |---|---|
@@ -25,7 +25,7 @@ On a phone, in the dark theme, the tour card sits below the part it points at:
 
 ## Getting started in five steps
 
-1. Open the page in **Chrome** (the web link, or the `index.html` file). Speech needs the internet.
+1. Open the page in **Chrome** or **Firefox** (the GitHub Pages link is easiest). Chrome needs the internet for speech; Firefox may download its own speech model the first time.
 2. Optional: open **Settings → Writer and speed** and pick the writer's class, for example *Class 12 writer (about 28 words a minute)*.
 3. Press **Start speaking**. When Chrome asks for the microphone, choose **Allow**.
 4. Answer out loud, saying punctuation as words: "The water cycle has four stages **full stop**".
@@ -192,7 +192,7 @@ About 3 minutes, in three steps:
 
 - **Web link:** listening carries on by itself until you press Stop.
 - **Offline file** (opened from Downloads, `file://`): Chrome does not keep the microphone permission for a file, so it may ask each time listening starts, and stops listening after a long pause. Press **Restart listening** to carry on; each press asks once.
-- Both need the internet for speech, and both work in Chrome.
+- Both work in Chrome and in Firefox.
 
 ## Tips
 
@@ -213,5 +213,6 @@ In Chrome, the browser's speech service turns speech into text, and Chrome may s
 - **Nothing is written:** check Chrome has the microphone allowed (padlock icon, Site settings), and that the internet is on.
 - **"This file wants to use your microphone" keeps coming back:** that is the offline file; use the web link, or press Restart listening when needed.
 - **Listening stopped:** press Restart listening at the bottom, or Start speaking.
+- **"Nothing heard for a while" while speaking:** the browser's speech service has stopped sending words. From the web link the page restarts listening by itself; in the offline file press Restart listening at the bottom. The warning goes away as soon as words arrive, and time spent waiting for the writer to catch up doesn't count as silence. Chrome sends words as you speak, so this shows after 12 quiet seconds; Firefox may send each sentence only when it ends, so there it waits 40 seconds and never while Firefox says someone is speaking.
 - **A command was written as words:** say it at the start of a phrase, or see Help for the exact words.
 - **Lost words?** Check Undo clear (20 seconds, on a notebook page), or the notebook list: practice words are kept as a new page when a notebook is opened.

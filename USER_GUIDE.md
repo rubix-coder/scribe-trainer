@@ -4,7 +4,24 @@ A practice page for exams written with a scribe. One person speaks the answers o
 
 It is a practice tool only. It does not diagnose or measure anything medical.
 
-**Quickest way to learn it:** press **How to** (the lightbulb in the top bar). A 12-step tour points at each part of the page with one line about it. It only starts when you press it, and it never uses the microphone or speaks.
+**Quickest way to learn it:** press **How to** (the lightbulb in the top bar). A 12-step tour points at each part of the page with one line about it. Parts that only appear while speaking, like the spelling box and the Restart listening bar, are shown as samples during their step. It only starts when you press it, and it never uses the microphone or speaks.
+
+![The How to tour, step 5: a sample spelling box at the writer's cursor](docs/screenshots/tour-5-spelling-box.png)
+
+## What the tour shows
+
+Screenshots taken in Chrome (version 9.7).
+
+| | |
+|---|---|
+| ![Step 1: welcome](docs/screenshots/tour-1-welcome.png) | ![Step 2: Start speaking](docs/screenshots/tour-2-start-speaking.png) |
+| Step 1: welcome | Step 2: Start speaking |
+| ![Step 6: practice page and notebooks](docs/screenshots/tour-6-notebooks.png) | ![Step 11: Settings, all six sections](docs/screenshots/tour-11-settings.png) |
+| Step 6: practice page and notebooks | Step 11: Settings, all six sections |
+
+On a phone, in the dark theme, the tour card sits below the part it points at:
+
+<img src="docs/screenshots/tour-5-spelling-box-phone-dark.png" width="220" alt="Step 5 on a phone in the dark theme">
 
 ## Getting started in five steps
 

@@ -7,6 +7,8 @@ A browser page for practising exam dictation with a scribe. The speaker dictates
 2. Press **Start speaking**, allow the microphone, and answer out loud, saying punctuation ("comma", "full stop", "new line").
 3. Keep the bar beside Start speaking green. Press **Save page** to keep the page in a notebook.
 
+![The How to tour on the spelling box step](docs/screenshots/tour-5-spelling-box.png)
+
 Full guide: [USER_GUIDE.md](USER_GUIDE.md). A printable version is in [guide.html](guide.html) (open it and press Ctrl+P, then Save as PDF).
 
 ## Use it

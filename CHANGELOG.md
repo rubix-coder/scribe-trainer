@@ -5,6 +5,12 @@ Keep this next to scribe-pace-trainer.html. Newest first.
 ## Next (not built yet)
 - Make Settings simpler and easier to understand.
 
+## v9.7, 20 Dec 2026
+- How to tour, spelling step: it pointed at the empty page, because the spelling box only appears while speaking. Now that step shows a sample spelling box at the writer's cursor, with "scientific" as heard and the faint "Spell the word" hint. It goes away on the next step, Back, Skip tour or Escape. It is only a picture: no microphone, no speech, nothing written or saved, and it floats so nothing moves.
+- Checked every step in real (headless) Chrome. Two more pointed at something hidden or crowded: "If listening stops" now shows a sample Restart listening bar at the bottom, and "Settings" folds the sections so all six names show, with the card beside the panel instead of over it. Sections open again as they were afterwards.
+- Screenshots: six real Chrome screenshots of the tour (welcome, Start speaking, spelling box, notebooks, Settings, and the spelling box on a phone in dark), in docs/screenshots, shown in USER_GUIDE.md, guide.html, the PDF and the README.
+- Checks: 221 unit, 41 end-to-end, 18 timer, 18 practice-page save, 48 tour and theme (new: sample spelling box shown and removed, sample bar, Settings sections restored, nothing saved), 10 layout, 4 PDF.
+
 ## v9.6, 20 Dec 2026
 - How to tour: a "How to" button with a lightbulb in the top bar runs a 12-step tour. A highlight moves to each part (Start speaking, pace bar, the writer's page, spelling box, notebooks and Save page, PDF, exam timer, spoken commands, Restart listening, Settings) with one line about it, and Next, Back and Skip tour. Arrow keys move between steps; Escape ends it. It starts only when pressed (also from Help, "Take the tour"), never by itself. It does not use the microphone or speak, and it floats over the page, so nothing moves. Light, dark and phone width.
 - Light theme by default for anyone who has not picked a theme. The Theme button goes Light, Dark, Auto. A theme already chosen is kept.
